@@ -48,7 +48,7 @@ Since the only other common neighbor of ancillas~4 and~8 is site~7,
 the next site is again forced. Repeating $X$ and $Z$ there gives the
 $\qcode{4,1,2}$ code in (d).
 
-\textbf{Why must some row satisfy both conditions?}
+\paragraph{Why must some row satisfy both conditions?}
 Consider a solution of distance at least $D$ with the fewest data
 qubits. Suppose all rows commute at an intermediate step. Our
 decomposition theorem (\Cref{thm:cut}) shows that the code splits
@@ -63,7 +63,7 @@ This gives a particularly simple stopping rule on sparse hardware.
 If every ancilla has fewer than $2D$ neighbors, SPACE never needs
 to extend a branch once all rows commute.
 
-We applied SPACE to 24 connectivity graphs derived from quantum
+\paragraph{Evaluation.} We applied SPACE to 24 connectivity graphs derived from quantum
 processors, covering 21 distinct topologies with 20 to 133 qubits.
 With one dedicated ancilla per generator, SPACE certifies the maximum
 code distance on all 24 graphs. On Google's 105-qubit Willow Pink
