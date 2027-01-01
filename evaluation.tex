@@ -1,0 +1,203 @@
+\section{Experiments}\label{sec:evidence}
+We ask three questions. How far does the search scale on square grids?
+When do two ancillas improve the optimum? How sensitive is the answer
+to the set of couplers available on a particular processor?
+
+\paragraph{Protocol.}
+The C++20 implementation uses OpenMP and GCC 15.2 on a shared,
+dual-socket AMD EPYC 7742 host. Each graph is undirected. The search
+chooses the data subset and $k\ge 1$, permits arbitrary Pauli factors
+and assigns dedicated ancillas. We use no noise rates, run no circuits
+on hardware and make no assertion about the availability of a QPU.
+Pilot runs guide our choice of device thresholds.
+We verify a witness for one policy and seek
+a matching exclusion under a containing policy. Where necessary we
+test the intermediate policies separately. We report partial results
+as bounds.
+
+\subsection{Grids and the effect of pruning}
+For the square grids of sides $3,4,5,6,7,8$, the exact optima are
+$2,2,3,3,4,4$, respectively, for each of the four policies. At each
+size a Direct witness matches a Mixed exclusion at the next distance.
+On $8\times8$, the upper search visits 58,552,238,786 nodes.
+The lower search, verification and upper search together take
+217.24 seconds on 112 physical cores. A second run on 64 cores visits
+the same number of nodes and takes 369.62 seconds.
+
+On $9\times9$ a Direct $\qcode{25,1,5}$ and a Mixed exclusion at six
+give an optimum of five for all four policies. \Cref{tab:grid9}
+accounts for all seven searches. The final exclusion covers all 7,300 root
+columns and completes all 3,668,003 generated subtrees.
+The end-to-end time of 557.33 seconds includes 114.26 seconds for
+the auxiliary queries of \cref{sec:grid}. The timer covers
+the entire search, preprocessing and independent Python verification
+of the witness. We exclude compilation and a separate distance check.
+Rebuilding from the supplement and replaying on the same cores took
+561.63 seconds with identical visit counts at every root and depth.
+The $8\times8$ and $9\times9$ runs use different pruning rules and
+worker counts, so their times do not isolate the cost of increasing
+the side length.
+
+\begin{table}[htbp]
+\centering
+\caption{Proof of the four optima on the $9\times9$ grid. The two
+marked searches count reserved corners in the site budget. The other
+three auxiliary searches count only data and ancillas. Workers are
+pinned to separate physical cores.}\label{tab:grid9}
+\small
+\begin{tabular}{@{}lrrlrr@{}}
+\toprule
+Search & $D$ & Site budget & Result & Visits & Seconds\\
+\midrule
+Direct witness & 5 & 81 & $\qcode{25,1,5}$ & 6,795,397 & 1.07\\
+Size bound & 3 & 13 & Excluded & 1,922,589 & 0.67\\
+Size bound & 4 & 27 & Excluded & 368,341,130 & 1.72\\
+Marked & 3 & 26 & 5,321 hits, one mark each & 7,577,402,153 & 34.23\\
+Marked & 4 & 35 & No marked hit & 8,343,093,142 & 35.40\\
+Size bound & 5 & 40 & Excluded & 7,039,223,748 & 42.24\\
+Mixed exclusion & 6 & 81 & Excluded & 48,414,187,804 & 441.95\\
+\midrule
+\multicolumn{4}{@{}l}{Total including verification and process overhead}
+& 71,750,965,963 & 557.33\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\footnotesize The Direct search uses 24 workers, the first size bound
+uses one, and all other searches use 96.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Cumulative changes on $7\times7$ for the Mixed exclusion
+at $D=5$. Visits and visits plus rejected previews are in millions.
+Times are medians of three runs on 96 physical cores. The configuration
+order was shuffled within each repetition.}\label{tab:ablation}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Configuration & Visits & With previews & Seconds & Range (s)\\
+\midrule
+Column search with private contacts & 5,175.6 & 10,453.0 & 39.75 & 39.49--40.76\\
+Add prefix replacement & 401.2 & 701.6 & 4.38 & 4.04--4.46\\
+Prioritize columns with more corners & 293.2 & 514.6 & 3.34 & 3.33--3.35\\
+Defer short-error enumeration & 293.2 & 514.6 & 1.95 & 1.91--1.97\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:ablation} separates the cost of visiting a node from the
+number of nodes. The largest reduction in visits comes from
+\cref{prop:release}. We then order root columns first by decreasing
+sum of required corner counts and next by decreasing number of
+ancillas. Deferring the short-error search leaves the tree unchanged.
+The combined changes reduce median time by a factor of $20.4$ on
+this instance. Adding the partner rule of \cref{prop:partner} gives
+234,268,371 visits in a separate run. The $8\times8$ run uses all these
+rules. At the same split depth, dropping only the partner rule
+increases the number of visits to 73,424,619,025.
+
+\paragraph{A rectangular control.}
+On a $5\times4$ grid, Direct attains two and fails at three.
+Bridge gives a $\qcode{7,1,3}$, and Tangled an $\qcode{8,1,3}$.
+Mixed fails at four, proving optimality for both witnesses.
+\Cref{tab:rowexample} gives the placements. In the right matrix
+the last row acts on sites $1,4,6,9,12$. The ancillas $5$ and $8$
+share contacts $4$ and $9$. The left matrix instead uses three
+adjacent pairs. These examples also illustrate why we allow
+arbitrary local Pauli factors.
+\begin{table}[htbp]
+\centering
+\caption{Distance-three witnesses on the same 20 sites. Site $(i,j)$
+has index $4i+j$, starting at zero. A single index denotes a Direct
+ancilla. The two columns of each half specify one PCM and its placement.}
+\label{tab:rowexample}
+\small
+\begin{tabular}{@{}lc@{\hspace{3em}}lc@{}}
+\toprule
+\multicolumn{2}{c}{Bridge}&\multicolumn{2}{c}{Tangled}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+Data $0,5,7,9,12,14,17$&Ancillas&Data $1,4,6,9,11,12,14,17$&Ancillas\\
+\midrule
+\texttt{XXIIIII}&1&\texttt{XXIIIIII}&0\\
+\texttt{IIIXXXX}&13&\texttt{XIXIIIII}&2\\
+\texttt{IIIIZIZ}&16&\texttt{IIXXXIXI}&10\\
+\texttt{ZZIZZII}&$4,8$&\texttt{IIIZIXZX}&13\\
+\texttt{IXXYIZI}&$6,10$&\texttt{IIIIZIZI}&15\\
+\texttt{IIZIIXI}&$11,15$&\texttt{IIIIIZIZ}&16\\
+&&\texttt{ZZZYIZII}&$5,8$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Device graphs}
+\Cref{tab:hardware} covers 24 device-derived inputs from 20 to 133
+sites. Three pairs of graphs are isomorphic after relabelling, leaving
+21 distinct topologies. We retain the individual records to distinguish
+the sources. The inputs include historical devices, reference backends
+and static specifications. We deduplicate directed couplings, retain
+isolated sites and relabel the vertices consecutively. The supplement
+provides the edge lists and index maps. We determine the maximum for
+all four policies on 21 inputs. The Direct optima on the remaining
+inputs are seven for Willow Pink and five for both Cepheus and Berlin.
+The other policies inherit these lower bounds. For each, we allow
+about 595 seconds per graph at the next threshold, with 32 workers
+for Bridge and Tangled and 24 for Mixed.
+\input{devices}
+
+\paragraph{Sparse couplers.}
+On eight IBM graphs, no initial Mixed column survives. Every data
+site is limited to a single axis, excluded by \cref{cor:minimal},
+or forces an anticommuting pair with no possible repair. This
+obstruction depends on dedicated ancillas and local footprints.
+On Almaden and Johannesburg, Bridge attains $\qcode{4,1,2}$.
+Direct and Tangled fail at two and Mixed fails at three.
+
+\paragraph{Sensitivity to individual edges.}
+The IQM Emerald snapshot of 2 August 2026~\cite{mqt} lists 90 static
+couplings and 81 pairs with a CZ operation. On the latter graph,
+Direct reaches only three. A Bridge $\qcode{16,1,4}$ and a Tangled
+$\qcode{20,1,4}$ both attain the Mixed optimum. All 81 pairs occur
+among the 87 CZ calibration entries in the Amazon Braket snapshot
+of 30 December 2026, 05:16 UTC. We tested all eight subsets of the
+three remaining edges while keeping these 87 fixed. In one-based
+Braket numbering the edges are
+$a=\{24,32\}$, $b=\{49,50\}$ and $c=\{50,54\}$.
+For every policy $P$ and every $J\subseteq\{a,b,c\}$ we obtain
+\[
+ d^\star_P(E_{87}\cup J)=
+ \begin{cases}
+  5 & \{a,b\}\subseteq J,\\
+  4 & \text{otherwise}.
+ \end{cases}
+\]
+A Direct $\qcode{25,1,5}$ on $E_{87}\cup\{a,b\}$ and a Mixed
+exclusion at six on $E_{90}$ certify the first case. The 87-edge
+graph supplies the common lower bound of four. The Mixed exclusions
+at five on $E_{87}\cup\{a,c\}$ and $E_{87}\cup\{b,c\}$ suffice
+for the second case by edge monotonicity. A missing calibration entry
+does not establish that a physical coupler is disabled.
+
+\subsection{Independent checks and scope}
+An independent reference procedure enumerates data subsets,
+disjoint allocations and commuting rows, then tests short errors.
+The regression set contains the 461 connected unlabelled graphs on
+two through seven vertices of maximum degree at most four and four
+targeted instances. On all 3,720 policy and threshold combinations
+($D\in\{2,3\}$), the two-pass answers agree with the row enumeration,
+including 416 positive answers.
+A Lean development covers the abstract decision theorem and selected
+reductions. The numerical exclusions rely on exhaustive C++ runs.
+The formal development assumes these negative decisions when deriving
+numerical optima.
+
+We cross-check witness distances with a private Rust successor to
+the public first-generation DistQLDPC~\cite{dist}. For reproducibility the
+supplement includes an independent verifier using only the Python
+standard library. It checks contacts, disjointness, commutation and
+rank. For each proposed distance $d$, it compares syndromes of
+errors of weights at most $\lfloor(d-1)/2\rfloor$ and
+$\lceil(d-1)/2\rceil$. Any two errors with the same syndrome must
+differ by a stabilizer. Every error of weight below $d$ splits into
+two such parts, so this check proves the lower bound. An explicit
+logical operator of weight $d$ proves equality for that witness.
+A graph-wide upper bound still requires the separate exclusion run.

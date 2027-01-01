@@ -1,0 +1,171 @@
+\section{Search by column extension}\label{sec:search}
+\subsection{State and admissible columns}
+A node records the assigned set $A$, the footprint of every active
+row, the nonidentity Pauli labels of each column, the reserved corners,
+and the two bases of \cref{sec:algebra}. A row becomes active at its
+first nonidentity factor. Its physical footprint is then fixed.
+For every unordered pair of active rows keep one parity bit. Let
+\begin{equation}\label{eq:odd}
+ \odds_A=\{\{i,j\}:\br{\restr{h_i}{A}}{\restr{h_j}{A}}=1\}.
+\end{equation}
+Extending by a column at $q$ updates this set by symmetric difference
+with the pairs in $\delta(q)$, also denoted $\delta(c)$ for a column $c$ at $q$. Thus $\odds_A=\varnothing$ is precisely
+closure. Current row labels can be the physical footprints themselves,
+since a dedicated footprint cannot occur twice.
+
+A legal extension assigns all the incidences at a new data site.
+The footprints used there must reach it and respect disjointness.
+All earlier rows requiring the site as a corner must participate.
+A new row cannot require a previously written corner. Required corners
+cannot be allocated to ancillas. These rules ensure that every prefix
+of a fixed legal target can be followed in any site order. A pair of
+rows that locally anticommutes must have a second possible contact
+in common, or its parity can never be repaired.
+
+The algebra and the contact rule are invariant under independent
+permutations of $X,Z,Y$ at each site. All six permutations preserve
+the single-qubit symplectic form and correspond to local Cliffords
+up to signs. Sort the participating rows in a fixed order, name the
+first axis $X$, the next new axis $Z$, and the remaining one $Y$.
+Keeping these restricted-growth strings removes axis renamings without
+eliminating a solution. For three participating rows the two- or
+three-axis representatives are $XXZ$, $XZX$, $XZZ$, and $XZY$.
+This reduction uses the freedom to choose arbitrary Pauli rows.
+
+\subsection{Two passes}
+The \emph{projection pass} searches for the minimal blocks of
+\cref{cor:minimal}. It keeps track of mandatory corners while allowing
+a closed block to finish with some of them still missing. It forbids
+one-axis columns. For each root site $r$, one may also forbid smaller
+sites in the prospective block, since every finite block has a least
+site. At a closed, live block that passes the full distance test,
+a \emph{strict} hit has all the required corners. Every other hit is
+only a projection.
+
+If the first pass has a strict hit, return $\yes$. If it has no hits of
+either kind after a complete traversal, return $\no$. The remaining
+case requires a \emph{completion pass} starting again from all roots.
+This pass protects any resources needed outside the block, including
+sites preceding the root. When it reaches a qualifying block, it
+extends it to satisfy missing corners. Each newly added column can
+open row pairs or introduce further corner obligations.
+The two modes of a recursive call in \cref{fig:algorithm} refer to
+growing the initial \emph{block} and subsequently \emph{filling} its
+obligations. Filling is enabled only in the completion pass.
+
+\begin{figure}[!htbp]
+\small\hrule\smallskip
+\noindent\textbf{Column search for a threshold $D$.}
+Each root is a compatible two- or three-axis column.
+Every recursive call uses a fresh or reversibly updated state.
+\smallskip
+\begin{algorithmic}[1]
+\Procedure{Visit}{$A,\textit{mode},\textit{pass}$}
+ \If{a geometric conflict or a short obstruction is present}
+  \State \Return
+ \EndIf
+ \If{$\odds_A\ne\varnothing$}
+  \State Choose any $e\in\odds_A$, preferring few remaining choices
+  \State $P\gets\{$compatible columns $c$ with $e\in\delta(c)\}$
+ \ElsIf{$\dim U_A=|A|$}
+  \State $J\gets\{i:\wt(\restr{h_i}{A})\ge D,\ |W_i\cap\text{available}|\ge D\}$
+  \State $P\gets\{$compatible columns touching at least one $i\in J\}$
+ \Else
+  \If{the full test $L_A\perp K_A$ fails}
+   \State \Return
+  \EndIf
+  \If{all required corners have been supplied}
+   \State Record a strict witness and return
+  \ElsIf{$\textit{pass}=\mathrm{projection}$}
+   \State Record a projected hit and return
+  \EndIf
+  \State $\textit{mode}\gets\mathrm{fill}$
+  \State Choose one missing corner $q$
+  \State $P\gets\{$all compatible nonempty columns at $q\}$
+ \EndIf
+ \For{each $c\in P$ allowed in $\textit{mode}$}
+  \State \Call{Visit}{$A$ extended by $c,\textit{mode},\textit{pass}$}
+ \EndFor
+\EndProcedure
+\end{algorithmic}
+\smallskip\hrule
+\caption{At an open node the pivot pair is a choice of branching
+constraint. At a closed node with zero logical dimension the union over
+\emph{all} possible heavy rows is necessary. In fill mode one-axis
+columns and sites below the root are allowed, including when repairing
+an open pair. An empty candidate set ends the branch.}
+\label{fig:algorithm}
+\end{figure}
+
+\begin{lemma}[Reachability of a block]\label[lemma]{lem:reach}
+Fix a feasible target and a minimal live closed block $B$ of that target.
+The search with all compatible block columns contains a path to its
+projection on $B$, provided all prefixes of that projection are
+retained.
+\end{lemma}
+\begin{proof}
+Use the least site of $B$ as the root and normalize its axes.
+Suppose $\varnothing\ne A\subsetneq B$ has been followed.
+If $\odds_A$ contains the chosen pair $e$, its parity on $B\setminus A$
+is odd. At least one remaining target column toggles it.
+If $A$ is closed, it has zero logical dimension by minimality.
+By \cref{cor:minimal} a row has weight at least $D$ on both sides.
+That row is active and belongs to $J$, since available sites
+overestimate the remaining possible support. Some target column
+touches it. In either case the next target column has at least two axes,
+and the necessary local tests hold by \cref{lem:local}.
+The number of remaining target sites decreases at each step.
+\end{proof}
+
+\paragraph{Reducing unnecessary ancillas.}
+If the entire support of a two-ancilla row lies in the neighborhood
+of one endpoint, replacing it by a direct row at that endpoint
+preserves the matrix and only releases resources. Call a representative
+\emph{reduced} if this never occurs. For an active row, the union of
+its current support and its still available reach is an upper bound
+on its final support. If even that union lies in one endpoint's
+neighborhood, the branch cannot reach a reduced representative.
+In Mixed, an adjacent pair may always use the bridge option instead
+of a tangled one with the same ancillas, removing its corner obligations.
+These are existence-preserving choices of representatives.
+
+The order of projection and reduction matters. For the first pass,
+project the target onto $B$, discard empty rows and reduce the projected
+rows. The cut and the parities on every subset are unchanged. This gives
+a target for \cref{lem:reach} with no need for contacts outside the
+block, except that missing corners remain reserved. For the completion
+pass, first reduce the \emph{full} solution, then choose $B$. When
+testing whether a second endpoint can contribute, include sites
+outside $B$ from the very first call. Reducing the projection could
+otherwise destroy the footprint needed to complete it.
+
+\begin{theorem}[Decision correctness]\label{thm:decision}
+For any finite input graph, any policy in \cref{sec:model} and $D\ge2$,
+the two-pass algorithm with exhaustive branching terminates and
+returns $\yes$ exactly when a feasible code of distance at least $D$
+exists.
+\end{theorem}
+\begin{proof}
+An accepted state is closed and live. Its physical obligations are met,
+and \cref{lem:local,lem:return} give the required distance.
+Conversely, a feasible solution supplies a reduced projected block
+reachable in the first pass by \cref{lem:reach}. Hence that pass cannot
+exclude the threshold. If no strict hit occurs, apply \cref{lem:reach}
+to a reduced full solution in the second pass, writing $T$ for its data
+and $B$ for its minimal block.
+
+From this point follow states $B\subseteq A\subseteq T$. Liveness
+persists by \cref{lem:local}, so the closed zero-logical case is
+unreachable. For every open pair a target column in $T\setminus A$
+repairs it. If closed and a corner is missing, the chosen corner belongs
+to $T\setminus A$ and its target column is among the fill choices.
+If closed with no missing corners, the current state itself suffices.
+The same necessary tests hold along the path. There are finitely many
+roots and columns, and every recursive edge assigns a new data site.
+This proves both completeness and termination.
+\end{proof}
+
+This is a decision procedure. Distinct branches may lead to the same
+partial matrix, and equivalent physical placements need not all be
+reported. An interrupt before exhaustion can yield a verified lower
+bound, but cannot justify a negative decision.

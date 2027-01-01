@@ -1,0 +1,63 @@
+\section{Implementation and complexity}\label{sec:implementation}
+\paragraph{Precomputation and rollback.}
+For each site we list the footprint labels that reach it and enumerate
+compatible nonempty subsets, normalized over the Pauli axes.
+Each column is indexed under every pair it toggles.
+An open-pair pivot can be selected by estimating the number of
+repairs from the static list and the remaining reachable sites.
+The estimate only determines order. The branch set must still contain
+every legal repair. Bit masks track occupancy, mandatory corners,
+support and pair parity. Echelon pivots are inserted without changing
+earlier pivots, so a trail of new pivots suffices for rollback.
+For parallel runs, independent root or shallow-prefix jobs share the
+read-only column tables. Counts refer to entries to recursion, including
+rejected nodes. Timed exclusions are valid only if all scheduled
+subtrees finish.
+
+\paragraph{Multiplicity.}
+If $w<2D$ and every two compatible rows have at most three common
+reachable sites, a fixed labelled minimal block has at most one path
+from a fixed full root under deterministic pivoting. Indeed, the number
+of actual anticommuting contacts of a pair is even and at most three.
+An open pair on the path therefore has exactly one remaining compensating
+column of the target. Closed proper prefixes are impossible.
+This argument does not identify distinct choices of root or distinct
+generating sets. With four common sites there could be three remaining
+repairs of the same pair in a target.
+
+\paragraph{Worst-case bounds.}
+Let $M$ be the number of allowed footprint labels and $R$ the maximum
+number reaching any one site. At most $\Delta$ rows touch one column,
+since each must consume a distinct physical neighbor. Let $P$ be the maximum
+number of column patterns at a site, including one-axis patterns for the
+second pass. Counting all axis assignments gives
+\begin{equation}
+ P\le \sum_{j=1}^{\min(\Delta,R)}\binom{R}{j}3^j .
+\end{equation}
+Under the present one- and two-ancilla rules $R$ is bounded in terms
+of $\Delta$ alone, since the second endpoint is within distance two
+of the first and each pair has at most $\binom{\Delta}{2}$ corner
+choices. All labels can be generated locally. A dense pair index costs
+$O(M^2)$ entries and there are $O(NP\Delta^2)$ column-to-pair
+references.
+
+The depth is at most $N$. A coarse bound on node visits per pass is
+$\sum_{j=0}^N N!P^j/(N-j)!$, allowing every ordered choice of sites.
+For a projection pass with $w<2D$, a pivot confines each next site to
+the common reach of two rows. With maximum common reach $s$ the
+bound improves to $NP\sum_{j=0}^{N-1}(sP)^j$ visits, excluding the
+empty state. This upper bound is still exponential at fixed degree. Completion can force one particular corner, or branch through a
+pair. Heavy cuts can require the larger general bound.
+
+With constant-time indexed bit access a conservative per-node bound is
+\[
+ O\!\left(N^2(1+NP)+
+ N^3\left[1+\sum_{j=0}^{D-2}(2w)^j\right]\right).
+\]
+The first term allows up to $NP$ trials per pivot and $O(N^2)$ work
+per trial. The second term covers up to $3N$ seeds for the full short-error
+test, $2w$ extensions per step and $O(N^2)$ elimination per error.
+The incremental test normally uses three seeds. Each basis occupies
+$O(N^2)$ bits. Even copying all bases at every depth requires only
+$O(N^3)$ bits per worker, in addition to the shared tables and any
+queued prefixes.\par

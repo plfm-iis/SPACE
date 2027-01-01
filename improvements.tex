@@ -1,0 +1,106 @@
+\section{Reducing the search tree}\label{sec:variants}
+These reductions apply to the projection pass. The completion pass
+retains its own root set because preserving a projected code can
+change the physical sites available to complete it.
+
+\subsection{Ordering whole root columns}
+The baseline uses a representative of a site orbit to constrain
+subsequent data sites. Two columns at different sites in the same
+orbit can still describe very different local choices. We order each
+column together with its site, participating footprints and normalized
+Pauli labels.
+Let a finite automorphism group $\Gamma$ act on the graph. Canonicalize
+a column by minimizing the site in its orbit, then minimizing
+the list of transformed footprints and renormalized labels among
+the transformations attaining that site. Give the resulting orbits
+any total order, with rank $\rho$. Require the root to be canonical,
+and each subsequent block column $c$ to satisfy
+\begin{equation}\label{eq:anchor}
+                        \rho(c)\ \ge\ \rho(c_{\rm root}).
+\end{equation}
+
+\begin{proposition}\label[proposition]{prop:orbit}
+The restriction \eqref{eq:anchor} preserves at least one search path
+to a projected hit whenever a feasible code exists.
+\end{proposition}
+\begin{proof}
+Take a reduced projection of a minimal live block and choose a column
+of minimum orbit rank within it. Apply a single automorphism to the
+whole block that maps this column to its canonical site and footprint
+list. Normalize axes independently at each site after the transformation.
+The rank of every column is unchanged. The chosen column can serve as
+the root, and every column on the path of \cref{lem:reach} passes
+\eqref{eq:anchor}. Equal ranks must remain allowed.
+\end{proof}
+
+For the square we use the eight rotations and reflections.
+For Berlin we verify both axial reflections. The other device runs use
+the identity. A qubit permutation that
+changes the coupling graph would invalidate this argument.
+
+\subsection{Testing necessary conditions earlier}
+\paragraph{Private contacts.}
+For a two-ancilla row at $u,v$ in a reduced solution, each endpoint
+needs a contact outside the other endpoint's neighborhood. For $u$ the
+permitted set is $(N_G(u)\setminus N_G(v))\setminus\{u,v\}$.
+Mark each individual obligation as satisfied once a committed contact
+meets it. After \emph{any} column is committed, reject if an unsatisfied
+obligation has no remaining site. This catches the loss of a last
+possible contact even when the current column did not touch that row.
+The reduction argument in \cref{sec:search} proves safety.
+
+\paragraph{Room for an independent set of rows.}
+After projection to a minimal block, keep an independent subset of
+generators spanning $U_B$. This preserves each restricted span,
+since projection is linear. It preserves closure, liveness and
+minimality of the block, and only frees physical resources.
+We can then reduce the footprints. If $m$ rows are already active
+on the path to that representative, the eventual number of data
+sites must be at least $m+1$. In addition, the quantum Singleton
+bound \cite{singleton} gives $|B|\ge2D-1$. Thus an upper estimate $F$
+of the number of possible data sites, including those written, must obey
+\begin{equation}\label{eq:cap}
+                       F\ge\max\{m+1,2D-1\}.
+\end{equation}
+We use all sites except committed ancillas and sites forbidden by the
+root. We do not infer independence from the rank of a prefix.
+
+\paragraph{Indexing repair choices.}
+Group the precomputed repairs for each pair by the data site of the
+repair. Ignore unavailable sites and, on a square, skip domains in
+which even the largest orbit rank falls below the root. Choose an
+open pair minimizing the sum of the remaining list lengths.
+This count is an upper bound because records may conflict with active
+footprints. Within a site the records are stored in descending orbit
+rank. Ordering changes the shape of the tree without invalidating
+the pivot argument.
+
+\paragraph{Previewing a child.}
+Compute the child's open pairs and remaining sites before updating
+the algebraic state. If any open pair has no remaining common site,
+the child is impossible. If the child closes the block and $w<2D$,
+it must be the whole minimal block on any target path. Apply
+\eqref{eq:cap} with $F=|A|+1$, where $A$ is the parent, using even
+the parent's row count as a lower bound. Failure permits immediate
+rejection. Counting a rejected preview separately prevents a change
+of accounting from masquerading as a reduction in the number of
+candidate children.
+
+\subsection{Changing generators without changing the code}
+\begin{proposition}[Generator replacement]\label[proposition]{prop:fragment}
+Suppose a generator $h=a+c$ of a feasible block is split into
+two nonzero fragments on disjoint sites. Assume both fragments
+commute with the entire code and $\min\{\wt(a),\wt(c)\}<D$.
+One can replace $h$ by one of the two fragments without changing
+the row span. If \emph{both} choices are individually permitted by
+the geometry using at most the original footprint, there is a
+feasible presentation of smaller total row weight.
+\end{proposition}
+\begin{proof}
+The shorter fragment belongs to the stabilizer by distance and the
+other by addition. Modulo the span of the remaining generators,
+$h$ generates a space of dimension at most one. If its class is
+nonzero, exactly one of the two fragment classes is nonzero. Otherwise
+both classes vanish. In either case some fragment generates the
+same quotient. Disjointness and nonzero support give the strict decrease.
+\end{proof}

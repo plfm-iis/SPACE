@@ -1,0 +1,48 @@
+\subsection{Bounding the unassigned region on a square grid}\label{sec:grid}
+A large prefix can leave too little room for a code of the required
+distance. We give the reduction used in the $9\times9$ experiment.
+Let $B=A\sqcup F$ be a hypothetical minimal live block of distance
+at least $D$, with $A$ assigned. Use a basis for $S=U_B$.
+Suppose the $m$ active restrictions are independent, $K_A$ is
+isotropic, and $K_A=S\cap\PP_A$. For the last equality, it suffices to check the radical of the
+active rows' commutation matrix on $A$. For every basis combination,
+if either fragment has weight below $D$, both are stabilizers by
+the argument of \cref{prop:fragment}. The union of remaining reaches
+bounds the weight on $F$.
+
+\begin{proposition}[Shortening at a prefix]\label[proposition]{prop:shorten}
+Choose $g=m-|A|$ active rows whose restrictions to $A$ span a
+Lagrangian $L$ of $U_A/K_A$, a maximal isotropic space of dimension
+$g$. Suppose each class in $L$ has a representative of weight at
+most $s$. The unseen rows and the chosen rows, restricted to $F$,
+give a projected code with the same $k$ and distance at least $D-s$.
+\end{proposition}
+\begin{proof}
+The quotient is symplectic of dimension $2g$. The restrictions to $F$
+commute because the contributions on $A$ vanish. They are independent
+since no nonzero combination of the chosen rows restricts on $A$ to
+a member of $K_A$. Removing $m-g=|A|$ rows preserves $k$.
+For a logical $x$ of the new code, its syndrome against the active
+rows defines a functional on $U_A/K_A$ since each radical combination
+has its $F$ fragment in the unseen span. The functional vanishes
+on $L$, so it is pairing with some $\ell\in L$. Add a representative
+of $\ell$ on $A$ to $x$. The sum commutes with $S$. If it belonged
+to $S$, subtracting the corresponding chosen rows and an element
+of $K_A$ would leave an unseen combination, contradicting the choice
+of $x$. Thus $\wt(x)+s\ge D$.
+\end{proof}
+
+A live projected block of distance at least three, four or five requires
+at least 14, 28 or 41 data and ancilla sites, respectively, by three
+smaller searches on this grid. We compare these bounds with the free
+sites plus the ancillas of the chosen rows. The inherited rows may
+have missing corners, as allowed in the projection pass. If only one class might require
+weight $s$, all weight-$(D-s)$ logicals have the same nonzero active
+syndrome. Each set bit requires an unchosen footprint that detects
+every such logical. We call such a footprint a \emph{mark}.
+Counting reserved corners as well, the minimum size is at least 23 for distance three with one such footprint,
+27 with two, and 36 for distance four with one. We enumerate the
+smaller projections and test each exterior footprint by binary
+elimination. The supplement gives the exact predicates and a further
+geometric test using unit squares. All five auxiliary searches
+are included in the timing.

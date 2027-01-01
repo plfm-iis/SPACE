@@ -1,0 +1,53 @@
+\begin{table}[htbp]
+\centering
+\caption{Device-derived graphs and maximum code distance. D, B, T and M
+stand for Direct, Bridge, Tangled and Mixed. Query M5 tests Mixed at
+$D=5$. Visits and elapsed seconds refer to the indicated upper query
+alone, including process startup and preprocessing. The symbol $\ge$
+marks a lower bound where the next threshold was unresolved.}
+\label{tab:hardware}
+\small
+\setlength{\tabcolsep}{4.1pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrcccccrr@{}}
+\toprule
+Device or snapshot & Sites & Edges & D & B & T & M & Query & Visits & s\\
+\midrule
+IBM Almaden & 20 & 23 & 1 & 2 & 1 & 2 & M3 & 24 & 0.006 \\
+IBM Johannesburg & 20 & 23 & 1 & 2 & 1 & 2 & M3 & 12 & 0.006 \\
+IQM Apollo & 20 & 30 & 3 & 3 & 3 & 3 & M4 & 8,522 & 0.030 \\
+IQM Garnet$^{a}$ & 20 & 30 & 3 & 3 & 3 & 3 & M4 & 8,522 & 0.025 \\
+Google Sycamore 23 & 23 & 32 & 2 & 2 & 2 & 2 & M3 & 7,795 & 0.010 \\
+Google Rainbow$^{b}$ & 23 & 32 & 2 & 2 & 2 & 2 & M3 & 7,795 & 0.010 \\
+IBM Cairo & 27 & 28 & 1 & 1 & 1 & 1 & M2 & 0 & 0.006 \\
+IBM Cambridge & 28 & 30 & 1 & 1 & 1 & 1 & M2 & 0 & 0.006 \\
+Rigetti Aspen-9 & 31 & 33 & 1 & 1 & 1 & 1 & M2 & 17 & 0.006 \\
+IBM Prague & 33 & 34 & 1 & 1 & 1 & 1 & M2 & 0 & 0.006 \\
+IBM Rochester & 53 & 58 & 1 & 1 & 1 & 1 & M2 & 0 & 0.006 \\
+Google Weber & 53 & 86 & 4 & 4 & 4 & 4 & M5 & 65,323,363 & 0.964 \\
+Google Sycamore & 54 & 88 & 4 & 4 & 4 & 4 & M5 & 99,138,265 & 1.424 \\
+IQM Emerald, Aug. & 54 & 81 & 3 & 4 & 4 & 4 & M5 & 7,044,085 & 0.169 \\
+IQM Emerald, Dec. & 54 & 87 & 4 & 4 & 4 & 4 & M5 & 53,850,024 & 0.824 \\
+IQM Emerald, static & 54 & 90 & 5 & 5 & 5 & 5 & M6 & 327,682,308 & 4.463 \\
+IQM Aphrodite$^{c}$ & 54 & 90 & 5 & 5 & 5 & 5 & M6 & 327,682,308 & 4.481 \\
+IBM Brooklyn & 65 & 72 & 1 & 1 & 1 & 1 & M2 & 0 & 0.006 \\
+Google Willow Pink & 105 & 182 & 7 & $\ge7$ & $\ge7$ & $\ge7$ & D8 & 125,833,658 & 7.445 \\
+Rigetti Cepheus & 107 & 193 & 5 & $\ge5$ & $\ge5$ & $\ge5$ & D6 & 2,065,156,312 & 116.613 \\
+IBM Berlin & 120 & 218 & 5 & $\ge5$ & $\ge5$ & $\ge5$ & D6 & 3,305,842,387 & 184.520 \\
+IBM Sherbrooke & 127 & 144 & 1 & 1 & 1 & 1 & M2 & 0 & 0.009 \\
+IBM Washington & 127 & 142 & 1 & 1 & 1 & 1 & M2 & 0 & 0.006 \\
+IBM Torino & 133 & 150 & 1 & 1 & 1 & 1 & M2 & 0 & 0.007 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+$^{a}$Isomorphic to Apollo. \enspace
+$^{b}$Isomorphic to Sycamore 23. \enspace
+$^{c}$Isomorphic to static Emerald.\\
+The query uses one worker for thresholds two and three, and 24 for
+larger thresholds, except Berlin (48). A zero count means no column
+survived. The input sources include IBM backend snapshots~\cite{ibm},
+Cirq device specifications~\cite{cirq}, IQM reference graphs~\cite{iqm,mqt}
+and Braket records~\cite{braket}. The register of 107 active sites
+on Cepheus excludes native ID 8.
+\end{minipage}
+\end{table}

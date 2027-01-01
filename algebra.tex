@@ -1,0 +1,145 @@
+\section{What a partial matrix already forces}\label{sec:algebra}
+Let $A$ denote the data sites written so far. Every column on $A$ is
+final. A row introduced later has identity on all of $A$. The selected
+rows can still be extended on new sites, so their current restrictions
+need not commute. Define
+\begin{align}
+ U_A &= \Span\{\restr{h_i}{A}\}, & K_A&=U_A^\perp,\label{eq:ker}\\
+ L_A(b)&=\Span\{e\in K_A:\wt(e)\le b\},&
+ L_A&=L_A(D-1).\label{eq:short}
+\end{align}
+Thus $K_A$ is the kernel of the local syndrome map. A prefix is
+\emph{closed} if $U_A\subseteq K_A$. We call it \emph{live} if $K_A$
+contains an anticommuting pair. When $A$ is closed,
+$K_A/U_A$ has a nondegenerate alternating form and dimension
+$2(|A|-\dim U_A)$. Closure and liveness together give a code with at
+least one logical qubit.
+
+\begin{lemma}[Permanent obstruction]\label[lemma]{lem:local}
+Every prefix of a valid solution of distance at least $D$ satisfies
+\begin{equation}\label{eq:test}
+       L_A\perp K_A\qquad\text{or, equivalently,}\qquad L_A\subseteq U_A.
+\end{equation}
+On a closed, live prefix the test is equivalent to distance at least $D$
+for the projected code on $A$. Liveness persists when more columns are
+added.
+\end{lemma}
+\begin{proof}
+Extend each $e\in K_A$ by identity outside $A$. Every future generator
+has the prescribed restriction on $A$, so the extension belongs to
+$S^\perp$. If $\wt(e)<D$, it must belong to $S$. It therefore commutes
+with the extension of every $f\in K_A$. Taking spans and using
+$K_A^\perp=U_A$ proves \eqref{eq:test}. On a closed block the stabilizer
+space is exactly $U_A$, so the same condition is \eqref{eq:d} at
+threshold $D$. Finally, zero extension preserves both the vanishing
+syndrome and the inner product of any two kernel vectors.
+\end{proof}
+
+The second member of an obstructing pair in \cref{lem:local} may have
+arbitrarily high weight. Testing only pairs of short errors can lose
+pruning power. Conversely, rejecting every short zero-syndrome vector
+would discard valid degenerate codes. For example, the two-qubit checks
+in many distance-three surface codes are short stabilizers.
+
+\subsection{Searching for a spanning set of short dependencies}
+At each new site $q$ insert the two single-site syndrome columns for
+$X_q$ and $Z_q$ into a binary echelon basis. Label each pivot by a
+physical Pauli representative. A column that reduces to zero produces
+a kernel vector. These vectors give a basis for $K_A$, since each has a
+distinct free coordinate. The third syndrome is the sum of the first
+two. Store a second echelon basis for the shorter dependencies.
+
+We adapt the linked-cluster idea~\cite{linked} to a growing matrix.
+To update the short basis at cutoff $b$, seed a search with one
+nonidentity Pauli on $q$. If the syndrome is nonzero, choose any
+violated row and branch over every single-site Pauli on a still unused
+site in $A$ that flips the row. Stop a branch at its first return to zero
+syndrome, or after weight $b$. At zero syndrome insert the error into
+the second basis. The previously available basis on $A\setminus\{q\}$
+is retained.
+
+\begin{lemma}[First return]\label[lemma]{lem:return}
+The update spans $L_A(b)$. Stopping at a first return to zero preserves
+this assertion even if the error splits into several zero-syndrome parts.
+\end{lemma}
+\begin{proof}
+Let $e$ be any generator of the span in \eqref{eq:short} that uses $q$.
+Seed with its factor on $q$. Suppose the partial product has nonzero
+syndrome. The unused factors of $e$ must flip the chosen violated row
+an odd number of times, so a branch can take one such factor.
+Following these choices reaches zero after at most $\wt(e)$ steps.
+If the resulting vector is $e'$, the residual $e+e'$ has zero syndrome,
+weight at most $b$, and no support at $q$. It is already in the old
+span. All inserted vectors have weight at most $b$ before reduction and
+have zero syndrome, proving the reverse inclusion.
+\end{proof}
+
+Only basis cross-products need be checked. Each new kernel vector is
+tested against the retained short basis, and each new short vector
+against the full kernel basis. If neither syndrome column is dependent,
+the kernel dimension is unchanged and no new dependency involves $q$.
+One can run a cheaper test with $b<D-1$ on open prefixes provided a
+complete check at $D-1$ is made before accepting a block.
+
+\subsection{Closed cuts and the missing continuation}
+Closed prefixes present a different problem. There may be no pair left
+to repair even though the current block carries no logical qubit.
+
+\begin{theorem}[Closed-cut decomposition]\label{thm:cut}
+Let a commuting code on $B=A\sqcup C$ have distance at least $D$.
+Assume $A$ is closed and every generator satisfies
+\begin{equation}\label{eq:cut}
+  \min\{\wt(\restr{h_i}{A}),\wt(\restr{h_i}{C})\}<D .
+\end{equation}
+Then $C$ is closed and, identifying each factor with its zero extension,
+\[
+                  U_B=U_A\oplus U_C .
+\]
+Consequently $k_B=k_A+k_C$, and every live factor has distance at
+least $D$.
+\end{theorem}
+\begin{proof}
+The symplectic product splits over disjoint supports. It vanishes on $B$
+and $A$, hence on $C$. Write a generator as $h_i=a_i+c_i$ on the two
+sides. Each half commutes with the entire code by closure of its side.
+The shorter half lies in $U_B$ by \eqref{eq:cut} and the distance
+assumption. Adding $h_i$ shows that the other half also lies in $U_B$.
+The halves span $U_A+U_C$ and their sums generate $U_B$. The supports
+are disjoint, giving the direct sum. The conclusions follow by taking
+dimensions and applying \cref{lem:local}.
+\end{proof}
+
+\paragraph{Sharpness.}
+For $D=2$, take $XXXX$, $ZZII$, and $IIZZ$. These independent commuting
+rows give $k=1$. Every weight-one Pauli is detected, and $XXII$ is a
+weight-two logical operator. Both two-site halves have restrictions
+$XX,ZZ$, so both are closed with $k=0$. The first row has weight exactly
+$D$ on each side. Replacing the strict inequality in \eqref{eq:cut}
+by a weak one would give a false conclusion.
+
+\begin{corollary}[Minimal live block]\label[corollary]{cor:minimal}
+In any solution choose an inclusion-minimal nonempty closed, live set
+$B\subseteq T$. Its projected code has distance at least $D$.
+Each site of $B$ sees at least two different nonidentity Pauli axes.
+If $\varnothing\ne A\subsetneq B$ is closed, at least one row has
+weight at least $D$ on each side of this cut in $B$.
+\end{corollary}
+\begin{proof}
+Existence follows from finiteness and liveness of $T$. Distance follows
+from \cref{lem:local}. If both sides are nonempty and $A$ is closed, so
+is $B\setminus A$. Neither side can be live by minimality.
+\Cref{thm:cut} would contradict liveness of $B$ unless a row is heavy
+on both sides. A single-site block with positive $k$ has distance one.
+A closed singleton strictly inside $B$ cannot have a heavy side on that
+site since $D\ge2$. A column with at most one axis would create just
+such a singleton.
+\end{proof}
+
+If $w<2D$, no proper nonempty subset of $B$ is closed. A useful
+equivalent characterization uses the binary vector $\delta(q)$ whose
+coordinates are unordered pairs of rows anticommuting at site $q$.
+The vectors indexed by $B$ sum to zero, and no nonempty proper subset
+does. They form a circuit of a binary vector matroid. In particular any
+dependent subset detected strictly before closure is incompatible with
+such a minimal block. The search below needs only the running sum of
+these vectors.

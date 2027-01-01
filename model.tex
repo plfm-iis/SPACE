@@ -1,0 +1,146 @@
+\section{Which stabilizer codes fit a coupling graph?}\label{sec:model}
+On a superconducting processor, a native two-qubit gate can be applied
+only to a pair joined by the required coupling~\cite{ibm}. A row of a
+quantum parity-check matrix (PCM) specifies a Pauli operator on data qubits.
+Measuring that row with a single ancilla and no routing requires
+\emph{one common neighbor} for all its nonidentity factors. Two rows
+that can each be measured in isolation may compete for the same
+ancilla. The number of physical qubits alone therefore tells us little
+about the best distance attainable on a chip.
+
+The first stage of the \href{https://guluchen.github.io/EasyQECC/}{EasyQECC}
+framework is \emph{PCM and placement}. SPACE solves the synthesis
+problem at this stage. Given a hardware graph, a measurement policy
+and a distance threshold, a successful search returns a PCM, its data
+sites and the ancillas assigned to each row. The remaining three
+stages use this placement to plan encoding, construct a syndrome
+extraction circuit and analyze the resulting protocol.
+
+We ask for the largest code distance over all such choices. A positive answer at a threshold
+supplies a code and its placement. Ruling out the next threshold requires
+covering every allowed realization, including codes with different
+numbers of data and logical qubits. SPACE uses the commutation relations
+of the partially placed checks to choose where to search next.
+
+\paragraph{Contact model.}
+Let $G=(V,E)$ be a simple undirected graph with $N$ sites and open
+neighborhoods $N_G(v)$. Choose a set $T\subseteq V$ of $n$ data sites.
+Associate to each nonzero generator $h_i$ a \emph{footprint}
+$(R_i,C_i)$ of ancillas $R_i$ and required data contacts $C_i$.
+The $R_i$ are pairwise disjoint subsets of $V\setminus T$.
+Write $W_i=(\bigcup_{v\in R_i} N_G(v))\setminus R_i$ for their reach.
+The contact rule is
+\begin{equation}\label{eq:contact}
+ C_i\subseteq \supp(h_i)\subseteq T\cap W_i .
+\end{equation}
+A contact is a nonidentity Pauli factor. Different rows can share data
+contacts. They cannot share an ancilla. The three footprint types appear
+in \cref{fig:geometries}.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.82,
+   site/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=9pt},
+   aux/.style={rectangle,draw=ink,fill=ink,inner sep=0pt,minimum size=9pt},
+   hit/.style={circle,draw=amber,line width=1pt,fill=amber!16,inner sep=0pt,minimum size=11pt},
+   link/.style={line width=.85pt,draw=neutral}]
+\begin{scope}[xshift=0cm]
+ \foreach \a in {0,90,180,270}{\draw[link] (0,0)--(\a:1) node[site]{};}
+ \node[aux] at (0,0){};
+ \node at (0,-1.62){\small Direct};
+\end{scope}
+\begin{scope}[xshift=5.0cm]
+ \draw[link] (-.78,0)--(.78,0);
+ \foreach \s in {-1,1}{
+  \foreach \a in {0,90,270}{\draw[link] (\s*.78,0)--++({\s*cos(\a)}, {sin(\a)}) node[site]{};}
+  \node[aux] at (\s*.78,0){};
+ }
+ \node at (0,-1.62){\small Bridge};
+\end{scope}
+\begin{scope}[xshift=10.6cm]
+ \foreach \s in {-1,1}{
+    \draw[link] (0,1)--(\s*1,0)--(0,-1);
+    \foreach \z in {-1,1}{\draw[link] (\s*1,0)--(\s*1.95,\z*.72) node[site]{};}
+    \node[aux] at (\s*1,0){};
+    \node[hit] at (0,\s*1){};
+ }
+ \node at (0,-1.62){\small Tangled};
+\end{scope}
+\end{tikzpicture}
+\caption{One row at full reach on a degree-four graph. Squares are
+dedicated ancillas. Circles are data contacts. The two highlighted
+circles on the right are required. In Mixed, each row chooses one of the
+three geometries. Additional hardware edges may be left unused.}
+\label{fig:geometries}
+\end{figure}
+
+\noindent
+A direct footprint uses one ancilla and $C_i=\varnothing$. A bridge
+footprint uses two adjacent ancillas and $C_i=\varnothing$. A tangled
+footprint uses two ancillas $u,v$ and specifies two distinct sites
+in $N_G(u)\cap N_G(v)$ as $C_i$. The ancillas need not be adjacent.
+The four \emph{policies} are $\direct$ (direct footprints),
+$\bridge$ (direct or bridge), $\tangled$ (direct or tangled), and
+$\mixed$ (all three). In particular a Direct solution belongs to every
+policy. A row is under no obligation to use every reachable site.
+For maximum degree $\Delta$, the maximum row weight $w$ is at most
+$\Delta$ for Direct and at most $2\Delta-2$ for the two-ancilla types.
+In the latter bound the two counted incidences are either the internal
+edge or two shared sites.
+
+\paragraph{Why two geometries?}
+In flag-bridge extraction, adjacent ancillas share the measurement of
+one stabilizer~\cite{lao}. For a $Z$ check, entangling the ancillas
+allows disjoint groups of data-to-ancilla gates to act locally.
+Undoing the encoding separates a syndrome outcome from a flag outcome.
+Bridge layouts also occur in the placement of fixed codes by
+QECC-Synth~\cite{yin}. Our Bridge rule retains the two-site connectivity
+requirement. The resulting geometry alone gives no guarantee that a
+flag will detect a particular fault.
+
+Tangled extraction instead uses two commuting Pauli operators whose
+local factors anticommute at two common data sites~\cite{geher}.
+For example, $XXXXII$ and $IIZZZZ$ have product $-XXYYZZ$.
+Reversing the relative gate order at one shared site induces an
+effective interaction between the ancillas. The parity of their
+$Y$-basis outcomes measures the product, with a Clifford correction
+to the data. This explains both highlighted contacts in
+\cref{fig:geometries}. SPACE represents the product by one row and
+ignores its overall sign. At either common site any desired Pauli
+factor can be obtained up to phase as the product of the other two.
+Global gate order, frame updates, noisy readout and decoding lie
+outside this static model.
+
+\paragraph{Code conventions.}
+We use the binary stabilizer formalism~\cite{gottesman} and work modulo phases. For $A\subseteq V$ put
+$\PP_A=\F^A\oplus\F^A$, with
+$\br{(x,z)}{(x',z')}=x\cdot z'+z\cdot x'$. A vector has weight equal to
+the size of its support, the union of the two binary supports.
+A commuting collection $H=(h_i)$ spans an isotropic subspace
+$S\subseteq\PP_T$. We can assign consistent signs by choosing an
+independent generating set. Write
+\begin{equation}\label{eq:d}
+ k=n-\dim S,\qquad
+ d(S)=\min\{\wt(e):e\in S^\perp\setminus S\},\qquad k\ge1.
+\end{equation}
+For an integer $D\ge2$, decide whether there exist $T$, a set of allowed
+footprints, and Pauli rows satisfying \eqref{eq:contact}, commutation,
+$k\ge1$, and $d(S)\ge D$. A single solution must simultaneously handle
+all errors of weight below $D$. Short stabilizers are legal.
+A distance bound $d\ge D$ guarantees correction of
+$\lfloor(D-1)/2\rfloor$ arbitrary data errors under ideal syndrome
+measurements. Circuit faults are outside this optimization.
+
+\paragraph{From thresholds to optima.}
+Feasibility is monotone in $D$ for a fixed policy. It suffices to find
+a witness at $D$ and exclude $D+1$. Furthermore,
+\begin{equation}\label{eq:sandwich}
+ d^\star_{\direct}\le
+ \min\{d^\star_{\bridge},d^\star_{\tangled}\}\le
+ \max\{d^\star_{\bridge},d^\star_{\tangled}\}\le d^\star_{\mixed}.
+\end{equation}
+Here $d^\star$ is the maximum in the stated model. A Direct lower
+bound and a matching Mixed upper bound therefore resolve all four
+policies. When they differ, the intermediate policies require separate
+decisions. A time limit leaves an unfinished exclusion open. We allow the
+trivial one-data-qubit code with no rows, so excluding $D=2$ gives
+$d^\star=1$ on a nonempty graph.
