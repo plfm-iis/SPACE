@@ -1,147 +1,175 @@
-\section{What a partial matrix already forces}\label{sec:algebra}
-Let $A$ denote the data sites written so far. Every column on $A$ is
-final. A row introduced later has identity on all of $A$. The selected
-rows can still be extended on new sites, so their current restrictions
-need~not~commute.~Define
+\section{Column Extension and Correctness}\label{sec:algebra}
+SPACE solves \cref{prob:direct} by adding one data site and its
+entire PCM column at a time. A prefix $P$ fixes the columns on a
+set $A$ of data sites and a distinct ancilla $a_i$ for each active
+row $h_i$. Let $F$ be the set of unused sites. The current rows
+need not commute, so we write $U_A=\Span\{\restr{h_i}{A}\}$ for
+their binary span.
+
+To add a column $c$ at $q\in F$, choose a subset of $N_G(q)\setminus A$
+as ancillas and assign each a factor in $\{X,Y,Z\}$. A new ancilla
+starts a row with identities on $A$. Unchosen rows have $I$ at $q$.
+Let $\mathcal C(P)$ consist of all such columns with at least two
+distinct nonidentity factors, as justified by \cref{cor:minimal}.
+
+Two rows form an \emph{open pair} if they anticommute on $A$. Adding
+$c$ toggles exactly the pairs $\delta(c)$ with different nonidentity
+factors in $c$. Any completion must toggle each open pair an odd
+number of times. Since its columns can be added in any order, we
+can choose one open pair and try every column that toggles it.
+In \cref{fig:space-grid-example}(a), $g_0$ and $g_4$ force site~3.
+
+If no pair is open, $A$ is \emph{closed} and $k_A=|A|-\dim U_A$.
+When $k_A=0$, we try every column extending at least one row that
+satisfies conditions (\ref{cond:weight}) and (\ref{cond:neighbors})
+of the introduction. In \cref{fig:space-grid-example}(b), only
+$g_4$ qualifies, so either site~5 or site~7 can come next.
+
+\paragraph{Direct search.}
+Try every first column in $\mathcal C(\varnothing)$ and apply the
+following rule to each prefix. Return the first witness found, or
+$\no$ after exhausting all branches.
+\begin{small}
+% Keep the line destinations distinct from the two-pass algorithm.
+\makeatletter
+\def\theHALG@line{direct.\arabic{ALG@line}}
+\makeatother
+\begin{algorithmic}[1]
+\State \label{line:prune}\textbf{if} some $e\in\PP_A\setminus U_A$ of
+       weight $<D$ commutes with every row on $A$ \textbf{then backtrack}
+\State \textbf{if} a pair is open \textbf{then} choose one such pair $p$
+       and set $Q\gets\{c\in\mathcal C(P):p\in\delta(c)\}$
+\State \textbf{else if} $\dim U_A=|A|$ \textbf{then}
+\State \hspace{\algorithmicindent}$J\gets\{i:\wt(\restr{h_i}{A})\ge D,\ |N_G(a_i)\cap F|\ge D\}$
+\State \hspace{\algorithmicindent}$Q\gets\{c\in\mathcal C(P):c\text{ extends at least one row in }J\}$
+\State \textbf{else} report $P$ as a witness and return \Comment{The rows commute and $k_A>0$.}
+\State \textbf{for each} $c\in Q$ \textbf{do} recurse on $P$ extended by $c$
+\end{algorithmic}
+\end{small}
+
+\paragraph{Why line~\ref{line:prune} can reject a prefix.}
+The syndrome of an error lists the rows it anticommutes with. Define
 \begin{align}
- U_A &= \Span\{\restr{h_i}{A}\}, & K_A&=U_A^\perp,\label{eq:ker}\\
- L_A(b)&=\Span\{e\in K_A:\wt(e)\le b\},&
- L_A&=L_A(D-1).\label{eq:short}
+ K_A&=U_A^\perp=\{e\in\PP_A:\br{e}{\restr{h_i}{A}}=0\text{ for all }i\},\label{eq:ker}\\
+ L_A(b)&=\Span\{e\in K_A:\wt(e)\le b\},\qquad L_A=L_A(D-1).\label{eq:short}
 \end{align}
-Thus $K_A$ is the kernel of the local syndrome map. A prefix is
-\emph{closed} if $U_A\subseteq K_A$. We call it \emph{live} if $K_A$
-contains an anticommuting pair. When $A$ is closed,
-$K_A/U_A$ has a nondegenerate alternating form and dimension
-$2(|A|-\dim U_A)$. Closure and liveness together give a code with at
-least one logical qubit.
+We call $A$ \emph{live} if $K_A$ contains an anticommuting pair.
+For closed $A$, the symplectic quotient $K_A/U_A$ has dimension
+$2k_A$, so liveness is equivalent to $k_A>0$.
 
 \begin{lemma}[Permanent obstruction]\label[lemma]{lem:local}
-Every prefix of a valid solution of distance at least $D$ satisfies
+Every restriction of a solution at threshold $D$ satisfies
 \begin{equation}\label{eq:test}
-       L_A\perp K_A\qquad\text{or, equivalently,}\qquad L_A\subseteq U_A.
+ L_A\subseteq U_A\qquad\text{or, equivalently,}\qquad L_A\perp K_A.
 \end{equation}
-On a closed, live prefix the test is equivalent to distance at least $D$
-for the projected code on $A$. Liveness persists when more columns are
-added.
+On a closed, live set this test is equivalent to $d(U_A)\ge D$.
+Liveness persists under extension.
 \end{lemma}
 \begin{proof}
-Extend each $e\in K_A$ by identity outside $A$. Every future generator
-has the prescribed restriction on $A$, so the extension belongs to
-$S^\perp$. If $\wt(e)<D$, it must belong to $S$. It therefore commutes
-with the extension of every $f\in K_A$. Taking spans and using
-$K_A^\perp=U_A$ proves \eqref{eq:test}. On a closed block the stabilizer
-space is exactly $U_A$, so the same condition is \eqref{eq:d} at
-threshold $D$. Finally, zero extension preserves both the vanishing
-syndrome and the inner product of any two kernel vectors.
+Let $H$ be the PCM of a solution on $T$. Extending $e\in K_A$ by
+identities on $T\setminus A$ gives an element of $S(H)^\perp$,
+since all rows keep their factors on $A$. If $\wt(e)<D$, this
+extension lies in $S(H)$ by \eqref{eq:d}. Restricting back to $A$
+gives $e\in U_A$. Take spans and use $K_A^\perp=U_A$. For closed,
+live $A$, apply \eqref{eq:d} directly to $U_A$. Extending a pair
+by identities preserves its symplectic product and both zero syndromes.
 \end{proof}
 
-The second member of an obstructing pair in \cref{lem:local} may have
-arbitrarily high weight. Testing only pairs of short errors can lose
-pruning power. Conversely, rejecting every short zero-syndrome vector
-would discard valid degenerate codes. For example, the two-qubit checks
-in many distance-three surface codes are short stabilizers.
-
-\subsection{Searching for a spanning set of short dependencies}
-At each new site $q$ insert the two single-site syndrome columns for
-$X_q$ and $Z_q$ into a binary echelon basis. Label each pivot by a
-physical Pauli representative. A column that reduces to zero produces
-a kernel vector. These vectors give a basis for $K_A$, since each has a
-distinct free coordinate. The third syndrome is the sum of the first
-two. Store a second echelon basis for the shorter dependencies.
-
-We adapt the linked-cluster idea~\cite{linked} to a growing matrix.
-To update the short basis at cutoff $b$, seed a search with one
-nonidentity Pauli on $q$. If the syndrome is nonzero, choose any
-violated row and branch over every single-site Pauli on a still unused
-site in $A$ that flips the row. Stop a branch at its first return to zero
-syndrome, or after weight $b$. At zero syndrome insert the error into
-the second basis. The previously available basis on $A\setminus\{q\}$
-is retained.
-
-\begin{lemma}[First return]\label[lemma]{lem:return}
-The update spans $L_A(b)$. Stopping at a first return to zero preserves
-this assertion even if the error splits into several zero-syndrome parts.
-\end{lemma}
-\begin{proof}
-Let $e$ be any generator of the span in \eqref{eq:short} that uses $q$.
-Seed with its factor on $q$. Suppose the partial product has nonzero
-syndrome. The unused factors of $e$ must flip the chosen violated row
-an odd number of times, so a branch can take one such factor.
-Following these choices reaches zero after at most $\wt(e)$ steps.
-If the resulting vector is $e'$, the residual $e+e'$ has zero syndrome,
-weight at most $b$, and no support at $q$. It is already in the old
-span. All inserted vectors have weight at most $b$ before reduction and
-have zero syndrome, proving the reverse inclusion.
-\end{proof}
-
-Only basis cross-products need be checked. Each new kernel vector is
-tested against the retained short basis, and each new short vector
-against the full kernel basis. If neither syndrome column is dependent,
-the kernel dimension is unchanged and no new dependency involves $q$.
-One can run a cheaper test with $b<D-1$ on open prefixes provided a
-complete check at $D-1$ is made before accepting a block.
-
-\subsection{Closed cuts and the missing continuation}
-Closed prefixes present a different problem. There may be no pair left
-to repair even though the current block carries no logical qubit.
+\paragraph{When all rows commute.}
+Suppose a closed prefix $A$ with $k_A=0$ lies
+inside a solution on $B$. If the code splits across $A$ and
+$B\setminus A$, the second part already suffices.
 
 \begin{theorem}[Closed-cut decomposition]\label{thm:cut}
-Let a commuting code on $B=A\sqcup C$ have distance at least $D$.
-Assume $A$ is closed and every generator satisfies
+Let $B=A\sqcup C$ be closed and live with $d(U_B)\ge D$.
+If $A$ is closed and every row satisfies
 \begin{equation}\label{eq:cut}
-  \min\{\wt(\restr{h_i}{A}),\wt(\restr{h_i}{C})\}<D .
+ \min\{\wt(\restr{h_i}{A}),\wt(\restr{h_i}{C})\}<D,
 \end{equation}
-Then $C$ is closed and, identifying each factor with its zero extension,
-\[
-                  U_B=U_A\oplus U_C .
-\]
-Consequently $k_B=k_A+k_C$, and every live factor has distance at
-least $D$.
+then $C$ is closed, $U_B=U_A\oplus U_C$ and $k_B=k_A+k_C$.
+Each live part has distance at least~$D$.
 \end{theorem}
 \begin{proof}
-The symplectic product splits over disjoint supports. It vanishes on $B$
-and $A$, hence on $C$. Write a generator as $h_i=a_i+c_i$ on the two
-sides. Each half commutes with the entire code by closure of its side.
-The shorter half lies in $U_B$ by \eqref{eq:cut} and the distance
-assumption. Adding $h_i$ shows that the other half also lies in $U_B$.
-The halves span $U_A+U_C$ and their sums generate $U_B$. The supports
-are disjoint, giving the direct sum. The conclusions follow by taking
-dimensions and applying \cref{lem:local}.
+Pairwise symplectic products add across $A$ and $C$. They vanish
+on $B$ and $A$, hence on $C$. Split each row into its two parts,
+extending each by identities on the opposite side. Both commute
+with all rows. By \eqref{eq:cut} one part has weight below $D$
+and hence belongs to $U_B$. Adding the row shows that the other
+part also belongs to $U_B$. The parts thus span $U_B$ and have
+disjoint supports across the cut. Taking dimensions gives the
+formula for $k_B$, and \cref{lem:local} gives the distance bound.
 \end{proof}
 
-\paragraph{Sharpness.}
-For $D=2$, take $XXXX$, $ZZII$, and $IIZZ$. These independent commuting
-rows give $k=1$. Every weight-one Pauli is detected, and $XXII$ is a
-weight-two logical operator. Both two-site halves have restrictions
-$XX,ZZ$, so both are closed with $k=0$. The first row has weight exactly
-$D$ on each side. Replacing the strict inequality in \eqref{eq:cut}
-by a weak one would give a false conclusion.
+The strict inequality matters. In \cref{fig:space-grid-example}(d),
+the restrictions to $\{1,3\}$ and $\{5,7\}$ each have checks $XX$
+and $ZZ$. Both sides encode zero logical qubits, yet the full code
+encodes one. The row $g_4=ZZXX$ has weight exactly $D=2$ on each side.
 
 \begin{corollary}[Minimal live block]\label[corollary]{cor:minimal}
-In any solution choose an inclusion-minimal nonempty closed, live set
-$B\subseteq T$. Its projected code has distance at least $D$.
-Each site of $B$ sees at least two different nonidentity Pauli axes.
-If $\varnothing\ne A\subsetneq B$ is closed, at least one row has
-weight at least $D$ on each side of this cut in $B$.
+In a solution on $T$, choose an inclusion-minimal closed, live
+$B\subseteq T$. Then $d(U_B)\ge D$, each column of $B$ has at least
+two distinct nonidentity factors, and every nonempty closed
+$A\subsetneq B$ has a row of weight at least $D$ on each side of the cut.
 \end{corollary}
 \begin{proof}
-Existence follows from finiteness and liveness of $T$. Distance follows
-from \cref{lem:local}. If both sides are nonempty and $A$ is closed, so
-is $B\setminus A$. Neither side can be live by minimality.
-\Cref{thm:cut} would contradict liveness of $B$ unless a row is heavy
-on both sides. A single-site block with positive $k$ has distance one.
-A closed singleton strictly inside $B$ cannot have a heavy side on that
-site since $D\ge2$. A column with at most one axis would create just
-such a singleton.
+The set $T$ is closed and live. By \cref{lem:local}, $d(U_B)\ge D$.
+If every row satisfies \eqref{eq:cut}, \cref{thm:cut} gives
+$k_A+k_{B\setminus A}>0$,
+contradicting minimality. Since $|B|\ge D\ge2$, a column with at
+most one nonidentity axis would give a closed singleton on which no row reaches
+weight~$D$.
 \end{proof}
 
-Let $w$ bound the row weights under the placement rule in use.
-For Direct, we may take $w=\Delta$. If $w<2D$, no proper nonempty
-subset of $B$ is closed. A useful
-equivalent characterization uses the binary vector $\delta(q)$ whose
-coordinates are unordered pairs of rows anticommuting at site $q$.
-The vectors indexed by $B$ sum to zero, and no nonempty proper subset
-does. They form a circuit of a binary vector matroid. In particular any
-dependent subset detected strictly before closure is incompatible with
-such a minimal block. The search below needs only the running sum of
-these vectors.
+The row in \cref{cor:minimal} has weight at least $D$ on $A$ and
+needs at least $D$ free neighbors of its ancilla, so it lies in $J$.
+If $\Delta<2D$, the search stops at closure. The incidence vectors
+of $\delta(c)$ then sum to zero on $B$ and on no proper nonempty
+subset, forming a binary matroid circuit.
+
+\begin{theorem}[Direct search]\label{thm:direct}
+The search terminates and correctly decides \cref{prob:direct}.
+\end{theorem}
+\begin{proof}
+Every step assigns a new site and has finitely many choices. A witness
+satisfies \eqref{eq:direct}, is closed with $k_A>0$, and has distance
+at least $D$ by \cref{lem:local}.
+
+Conversely, restrict a solution to $B$ from \cref{cor:minimal}.
+Discard empty rows and keep the remaining ancillas. Since supports
+only shrink, the placement stays valid. Begin with any column of $B$.
+Each prefix passes \eqref{eq:test}. If a pair is open, some
+remaining column toggles the chosen pair.
+At a nonempty proper closed prefix, minimality gives $k_A=0$
+and \cref{cor:minimal} supplies a row in $J$ that some remaining column extends.
+In either case the column uses at least two axes and belongs to $Q$.
+Repeating this step reaches $B$, a closed, live prefix that passes
+the distance test and is therefore accepted.
+\end{proof}
+
+\paragraph{Incremental distance test.}
+Test \eqref{eq:test} on bases of $L_A$ and the full kernel $K_A$.
+At each new site $q$, insert the syndromes of $X_q$ and $Z_q$
+into a binary echelon basis, tracking Pauli representatives.
+Each dependent column yields a kernel vector with a distinct
+free coordinate. Together these vectors form a basis of $K_A$.
+
+For $L_A(b)$ with $b\ge1$, keep the previous basis and start from
+each of $X_q,Y_q,Z_q$, adapting the linked-cluster method~\cite{linked}.
+At zero syndrome insert the error and end the branch. Otherwise, if its weight
+is below $b$, choose a violated row and try every factor on an unused
+site of $A$ that flips this row.
+
+\begin{lemma}[First return]\label[lemma]{lem:return}
+The updated basis spans $L_A(b)$.
+\end{lemma}
+\begin{proof}
+Every inserted error lies in $L_A(b)$. Conversely, take any
+zero-syndrome error $e$ of weight at most $b$ using $q$. Starting
+with its factor at $q$, one branch can follow $e$ since an odd
+number of its unused factors flip each violated row. At the first
+return $e'$, the residual $e+e'$ has zero syndrome, avoids $q$ and
+has weight at most $b$. The old basis therefore spans it.
+\end{proof}
+
+Open prefixes may use $b<D-1$ to save work. Acceptance requires
+the full test at $D-1$.
