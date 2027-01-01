@@ -2,13 +2,17 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype}
+\linespread{0.965}
 \usepackage[hmargin=.80in,vmargin=.82in,headheight=22pt,footskip=24pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,array,tabularx,graphicx}
 \usepackage{xcolor,tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
 \usepackage{enumitem,algpseudocode,caption}
-\usepackage{fancyhdr}
+\usepackage{fancyhdr,needspace,titlesec}
+\titlespacing*{\paragraph}{0pt}{2ex plus .5ex minus .2ex}{1em}
+\titlespacing*{\subsection}{0pt}{2.5ex plus .5ex minus .2ex}{1ex plus .2ex}
+\titlespacing*{\section}{0pt}{3ex plus .5ex minus .2ex}{1.5ex plus .2ex}
 \definecolor{ink}{HTML}{16324A}
 \definecolor{signal}{HTML}{006A66}
 \definecolor{amber}{HTML}{AA4722}
@@ -83,7 +87,7 @@ For a quantum memory experiment on a given processor, what is the
 largest code distance achievable over all stabilizer codes and qubit
 placements? We assign each stabilizer generator its own ancilla qubit
 for measurement. This ancilla must be directly connected to every
-data qubit on which the generator acts.
+data qubit on which~the~generator~acts.
 
 We present SPACE (Stabilizer Placement by Anticommutation-guided
 Column Extension), an exact algorithm that builds the parity-check
@@ -105,6 +109,8 @@ four on an 87-edge controlled-$Z$ calibration graph, and three on an
 a second dedicated ancilla per generator. Both raise the optimum
 on the 81-edge graph to four.
 \end{abstract}
+\input{introduction}
+\Needspace{10\baselineskip}
 \input{model}
 \input{algebra}
 \input{search}

@@ -1,4 +1,5 @@
 \section{Search by column extension}\label{sec:search}
+\input{footprints}
 \subsection{State and admissible columns}
 A node records the assigned set $A$, the footprint of every active
 row, the nonidentity Pauli labels of each column, the reserved corners,
@@ -114,7 +115,7 @@ That row is active and belongs to $J$, since available sites
 overestimate the remaining possible support. Some target column
 touches it. In either case the next target column has at least two axes,
 and the necessary local tests hold by \cref{lem:local}.
-The number of remaining target sites decreases at each step.
+The number of remaining target sites decreases~at~each~step.
 \end{proof}
 
 \paragraph{Reducing unnecessary ancillas.}
@@ -140,7 +141,7 @@ outside $B$ from the very first call. Reducing the projection could
 otherwise destroy the footprint needed to complete it.
 
 \begin{theorem}[Decision correctness]\label{thm:decision}
-For any finite input graph, any policy in \cref{sec:model} and $D\ge2$,
+For any finite input graph, any policy in \cref{sec:footprints} and $D\ge2$,
 the two-pass algorithm with exhaustive branching terminates and
 returns $\yes$ exactly when a feasible code of distance at least $D$
 exists.
@@ -152,7 +153,7 @@ Conversely, a feasible solution supplies a reduced projected block
 reachable in the first pass by \cref{lem:reach}. Hence that pass cannot
 exclude the threshold. If no strict hit occurs, apply \cref{lem:reach}
 to a reduced full solution in the second pass, writing $T$ for its data
-and $B$ for its minimal block.
+and $B$ for~its~minimal~block.
 
 From this point follow states $B\subseteq A\subseteq T$. Liveness
 persists by \cref{lem:local}, so the closed zero-logical case is

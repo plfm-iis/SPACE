@@ -22,7 +22,7 @@ size a Direct witness matches a Mixed exclusion at the next distance.
 On $8\times8$, the upper search visits 58,552,238,786 nodes.
 The lower search, verification and upper search together take
 217.24 seconds on 112 physical cores. A second run on 64 cores visits
-the same number of nodes and takes 369.62 seconds.
+the same number of nodes and takes~369.62~seconds.
 
 On $9\times9$ a Direct $\qcode{25,1,5}$ and a Mixed exclusion at six
 give an optimum of five for all four policies. \Cref{tab:grid9}
@@ -43,7 +43,7 @@ the side length.
 \caption{Proof of the four optima on the $9\times9$ grid. The two
 marked searches count reserved corners in the site budget. The other
 three auxiliary searches count only data and ancillas. Workers are
-pinned to separate physical cores.}\label{tab:grid9}
+pinned to separate~physical~cores.}\label{tab:grid9}
 \small
 \begin{tabular}{@{}lrrlrr@{}}
 \toprule
@@ -71,7 +71,7 @@ uses one, and all other searches use 96.}
 \caption{Cumulative changes on $7\times7$ for the Mixed exclusion
 at $D=5$. Visits and visits plus rejected previews are in millions.
 Times are medians of three runs on 96 physical cores. The configuration
-order was shuffled within each repetition.}\label{tab:ablation}
+order was shuffled~within~each~repetition.}\label{tab:ablation}
 \small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -191,7 +191,7 @@ The formal development assumes these negative decisions when deriving
 numerical optima.
 
 We cross-check witness distances with a private Rust successor to
-the public first-generation DistQLDPC~\cite{dist}. For reproducibility the
+the public first-generation \mbox{DistQLDPC}~\cite{dist}. For reproducibility the
 supplement includes an independent verifier using only the Python
 standard library. It checks contacts, disjointness, commutation and
 rank. For each proposed distance $d$, it compares syndromes of

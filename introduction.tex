@@ -1,0 +1,21 @@
+\section{Introduction}\label{sec:intro}
+On a superconducting processor, a native two-qubit gate can be applied
+only to a pair joined by the required coupling~\cite{ibm}. A row of a
+quantum parity-check matrix (PCM) specifies a Pauli operator on data qubits.
+Measuring that row with a single ancilla and no routing requires
+\emph{one common neighbor} for all its nonidentity factors. Two rows
+that can each be measured in isolation may compete for the same
+ancilla. The number of physical qubits alone therefore tells us little
+about the best distance attainable on a chip.
+
+Given a hardware graph, a measurement policy
+and a distance threshold, a successful search returns a PCM, its data
+sites and the ancillas assigned to each row.
+
+We ask for the largest code distance over all such choices. A positive answer at a threshold
+supplies a code and its placement. Ruling out the next threshold requires
+covering every allowed realization, including codes with different
+numbers of data and logical qubits. SPACE uses the commutation relations
+of the partially placed checks to choose where to search next.
+
+\input{intro-grid}
