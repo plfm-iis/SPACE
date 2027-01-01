@@ -79,29 +79,33 @@
 \end{center}
 \thispagestyle{plain}
 \begin{abstract}
-Given a superconducting coupling graph, how large a code distance can a
-stabilizer code attain when each generator has one or two dedicated
-ancillas? This question arises in the first stage of EasyQECC, a framework
-for designing and evaluating quantum error correction protocols.
+For a quantum memory experiment on a given processor, what is the
+largest code distance achievable over all stabilizer codes and qubit
+placements? We assign each stabilizer generator its own ancilla qubit
+for measurement. This ancilla must be directly connected to every
+data qubit on which the generator acts.
+
 We present SPACE (Stabilizer Placement by Anticommutation-guided
-Column Extension), an exact algorithm for jointly synthesizing
-a parity-check matrix and its placement. When two rows
-anticommute on the assigned sites, every completion must add a column
-that anticommutes on that pair. SPACE branches on these repairs and
-tests short undetectable errors without discarding stabilizers.
-A decomposition theorem identifies the cases in which this local
-search can stop and those in which it must continue.
-On an open $9\times9$ grid, one ancilla per check suffices for
-distance five. A complete search rules out distance six even when
-each check can choose a direct, bridge or tangled placement. The
-combined proof takes 557 seconds on 96 physical cores.
-We determine all four optima on 21 of 24 device graphs with 20 to
-133 sites. On an 81-edge graph for IQM Emerald, allowing two ancillas
-raises the optimum from three to four. On a separate 87-edge
-calibration graph all four optima are four. Restoring two specific
-edges of the static topology is necessary and sufficient to reach
-five for each policy. The optima concern
-static placement and code distance.
+Column Extension), an exact algorithm for the first stage of EasyQECC,
+a framework for designing and evaluating quantum error correction
+protocols. SPACE builds the parity-check matrix and its placement
+one data qubit at a time. If two rows anticommute on the assigned
+qubits, their Pauli factors must anticommute on at least one more
+qubit in any valid completion. SPACE uses this condition to select
+candidate columns. A decomposition theorem shows when to continue
+the search even after all rows commute.
+
+Under these constraints, SPACE certifies the maximum static code
+distance on all 24 device-derived connectivity graphs in our study,
+spanning 21 distinct topologies with 20 to 133 qubits. On Google's
+published 105-qubit Willow Pink graph, SPACE proves that distance
+seven is optimal. Ruling out distance eight or higher took 7.45
+seconds on 24 CPU threads.
+For IQM Emerald, the optimum is five on the 90-edge static topology,
+four on an 87-edge controlled-$Z$ calibration graph, and three on an
+81-edge controlled-$Z$ operation graph. We study two ways to use
+a second dedicated ancilla per generator. Both raise the optimum
+on the 81-edge graph to four.
 \end{abstract}
 \input{model}
 \input{algebra}
