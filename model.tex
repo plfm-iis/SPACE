@@ -8,19 +8,17 @@ that can each be measured in isolation may compete for the same
 ancilla. The number of physical qubits alone therefore tells us little
 about the best distance attainable on a chip.
 
-The first stage of the \href{https://guluchen.github.io/EasyQECC/}{EasyQECC}
-framework is \emph{PCM and placement}. SPACE solves the synthesis
-problem at this stage. Given a hardware graph, a measurement policy
+Given a hardware graph, a measurement policy
 and a distance threshold, a successful search returns a PCM, its data
-sites and the ancillas assigned to each row. The remaining three
-stages use this placement to plan encoding, construct a syndrome
-extraction circuit and analyze the resulting protocol.
+sites and the ancillas assigned to each row.
 
 We ask for the largest code distance over all such choices. A positive answer at a threshold
 supplies a code and its placement. Ruling out the next threshold requires
 covering every allowed realization, including codes with different
 numbers of data and logical qubits. SPACE uses the commutation relations
 of the partially placed checks to choose where to search next.
+
+\input{intro-grid}
 
 \paragraph{Contact model.}
 Let $G=(V,E)$ be a simple undirected graph with $N$ sites and open

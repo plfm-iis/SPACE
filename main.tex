@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype}
-\usepackage[hmargin=.94in,vmargin=.95in,headheight=22pt,footskip=24pt]{geometry}
+\usepackage[hmargin=.80in,vmargin=.82in,headheight=22pt,footskip=24pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs,array,tabularx,graphicx}
 \usepackage{xcolor,tikz}
@@ -86,14 +86,12 @@ for measurement. This ancilla must be directly connected to every
 data qubit on which the generator acts.
 
 We present SPACE (Stabilizer Placement by Anticommutation-guided
-Column Extension), an exact algorithm for the first stage of EasyQECC,
-a framework for designing and evaluating quantum error correction
-protocols. SPACE builds the parity-check matrix and its placement
-one data qubit at a time. If two rows anticommute on the assigned
-qubits, their Pauli factors must anticommute on at least one more
-qubit in any valid completion. SPACE uses this condition to select
-candidate columns. A decomposition theorem shows when to continue
-the search even after all rows commute.
+Column Extension), an exact algorithm that builds the parity-check
+matrix and its placement one data qubit at a time. If two rows
+anticommute on the assigned qubits, their Pauli factors must
+anticommute on at least one more qubit in any valid completion.
+SPACE uses this condition to select candidate columns. A decomposition
+theorem shows when to continue the search even after all rows commute.
 
 Under these constraints, SPACE certifies the maximum static code
 distance on all 24 device-derived connectivity graphs in our study,

@@ -1,0 +1,56 @@
+SPACE builds the PCM one column at a time.
+\Cref{fig:space-grid-example} follows one branch of the search for
+distance $D=2$ on a $3\times3$ grid. Write $g_a$ for the generator
+measured by the ancilla at site~$a$. In (a), we choose site~1 as the
+first data qubit and assign $X$ to $g_0$. Why do we need a second
+row at this site?
+
+For any target distance $D\geq 2$, consider a feasible solution
+with the fewest data qubits. If every row acts as $I$ or $X$ at
+site~1, the single-qubit error $X_1$ commutes with every generator.
+Since its weight is below $D$, it must itself be a stabilizer up
+to sign. This fixes qubit~1 in an $X$ eigenstate, so we could
+remove it without changing the distance or the number of logical
+qubits. Hence some other row must act as $Z$ or $Y$ at site~1.
+
+Suppose we choose $Z$. The two rows must anticommute locally at
+a second site to commute overall. This rules out assigning $Z$ to
+$g_2$, since ancillas~0 and~2 share only site~1. Assigning it to
+$g_4$ leaves exactly one other common neighbor, site~3. We can
+construct the columns in any order, so we add site~3 next and
+repeat the factors $X$ and $Z$ in (b).
+
+\input{example-figure}
+
+In Fig.~\ref{fig:space-grid-example}(b), the two rows $XX$ and $ZZ$
+now commute. Together, they fix the two data qubits in a unique state,
+leaving no freedom to encode a logical qubit. With no anticommuting
+pair left to guide the search, how should SPACE choose the next column?
+
+SPACE looks for a row that already acts on at least $D$ data qubits
+and whose ancilla still has at least $D$ available neighbors. It
+explores every compatible column that extends at least one such row.
+If no such row exists, the search backtracks.
+
+In our example, both rows have weight two, but ancilla~0 has exhausted
+its neighbors. Only ancilla~4 has two available neighbors, sites~5
+and~7. In (c), we choose site~5, extend $g_4$ with $X$, and introduce
+$g_8$ with $Z$. This creates a new anticommuting pair. Since the only
+other common neighbor of ancillas~4 and~8 is site~7, the next site is
+again forced. Repeating $X$ and $Z$ there gives the $\qcode{4,1,2}$
+code in (d).
+
+\textbf{Why must a row satisfy both conditions?}
+Consider a solution of distance at least $D$ with the fewest data
+qubits. Suppose all rows commute at an intermediate step. Our
+decomposition theorem (\Cref{thm:cut}) shows that the code splits
+into two independent codes unless some row acts on at least $D$
+assigned data qubits and at least $D$ remaining data qubits. At
+least one must encode a logical qubit. Any logical error on that
+code would also be a logical error on the full code, so it would
+meet the target distance with fewer data qubits, contradicting
+minimality.
+
+This gives a particularly simple stopping rule on sparse hardware.
+If every ancilla has fewer than $2D$ neighbors, SPACE never needs
+to extend a branch once all rows commute.
