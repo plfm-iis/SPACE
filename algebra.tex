@@ -1,50 +1,51 @@
 \section{The SPACE Algorithm}\label{sec:algebra}
-Given a hardware graph $G$ and a target distance $D$, SPACE solves
-\cref{prob:direct} by constructing the PCM and its placement one
-column at a time. See \textsc{Space} (lines~\ref{line:space}--\ref{line:no})
-and \textsc{Visit} (lines~\ref{line:visit}--\ref{line:recurse}) on page~\pageref{line:space}.
+Given $G$ and $D$, SPACE solves \cref{prob:direct} one PCM column at a time
+(lines~\ref{line:space}--\ref{line:recurse} on page~\pageref{line:space}).
+The prefix $P$ lists the chosen columns. Initially $P=\varnothing$.
+Let $\mathcal C(P)$ be the set of candidate next columns.
 
 \subsection{Column Extension}\label{sec:direct-search}
 \noindent\textbf{The first column} (lines~\ref{line:space}--\ref{line:no}).
-Starting with the empty PCM $\varnothing$, choose a data vertex $q$ and a subset of
-its neighbors as ancillas. For each chosen $a$, set $g_a(q)\in\{X,Y,Z\}$,
-using at least two distinct factors. Let $\mathcal C(\varnothing)$ be the set
-of all such first columns. Call $\textsc{Visit}([c])$ for each
-$c\in\mathcal C(\varnothing)$. If all calls fail, return~$\no$.
+Choose a data vertex $q$ to index the first PCM column $c$.
+Select a subset of its neighbors as ancillas. Each selected $a$ labels
+a row $g_a$ with entry $g_a(q)\in\{X,Y,Z\}$ in $c$. Use at least two
+distinct factors. For each $c\in\mathcal C(\varnothing)$, call \textsc{Visit}
+on the one-column prefix $[c]$. If all calls fail, return~$\no$.
 
 \noindent\textbf{The prefix} (line~\ref{line:visit}).
-The prefix $P$ passed to \textsc{Visit} records the columns on
-data vertices $A$ and the ancilla $a_i$ of each active row $h_i=g_{a_i}$.
-Let $F$ be the remaining free vertices.
+Let $A$ be the data vertices in $P$ and $F$ the unused vertices.
+Row $h_i=g_{a_i}$ has ancilla $a_i$. Write $\restr{h_i}{A}$ for its restriction
+to the columns indexed by $A$. The current row space is
+$U_A\coloneqq\Span_{\F}\{\restr{h_i}{A}\}_i$. The rows need not commute.
+In \cref{fig:space-grid-example}(b), $A=\{1,3\}$ and $U_A=\Span_{\F}\{XX,ZZ\}$.
 
 \noindent\textbf{Candidate columns} (lines~\ref{line:first}, \ref{line:open} and~\ref{line:extend}).
-To form $c\in\mathcal C(P)$, choose $q\in F$ and ancillas from
-$N_G(q)\setminus A$. Each selected ancilla keeps its row or, if free,
-starts one with identities on $A$. At $q$, give each selected row a factor in
-$\{X,Y,Z\}$ and all others $I$. At least two distinct nonidentity
-factors must occur (\cref{cor:minimal}).
+For $c\in\mathcal C(P)$, choose $q\in F$ and ancillas in $N_G(q)\setminus A$.
+Extend their rows as in the first column (\cref{cor:minimal}). Put $I$ on $A$ for new rows
+and at $q$ for unselected rows.
 
 \noindent\textbf{Pruning} (line~\ref{line:prune}).
-Return from this call if a Pauli of weight below $D$ commutes with
-every row but lies outside the current row span $U_A=\Span_{\F}\{\restr{h_i}{A}\}$.
+The set $U_A^\perp$ consists of the Paulis on $A$ that commute with every
+restricted row. Excluding products of these rows gives $U_A^\perp\setminus U_A$.
+Backtrack if this set contains a Pauli of weight below~$D$.
 
 \noindent\textbf{Open pairs} (lines~\ref{line:ifopen}--\ref{line:open}).
 Choose any \emph{open pair} $p$, two rows that anticommute on $A$.
 Column $c$ opens or closes exactly the pairs $\delta(c)$ that receive
-distinct nonidentity factors. Every completion must toggle $p$ an odd
-number of times.
-Since columns can be reordered, set $Q=\{c\in\mathcal C(P):p\in\delta(c)\}$.
+distinct nonidentity entries in $c$. Every completion must toggle $p$
+an odd number of times. Since columns can be reordered,
+set $Q=\{c\in\mathcal C(P):p\in\delta(c)\}$.
 
 \noindent\textbf{Acceptance} (lines~\ref{line:iflive}--\ref{line:accept}).
 If all rows commute ($A$ is \emph{closed}) and $k_A=|A|-\dim U_A>0$, accept~$P$.
 
 \noindent\textbf{Continuing at $k_A=0$} (lines~\ref{line:closed}--\ref{line:endif}).
-For a closed prefix, let $J$ index rows of weight at least $D$
-whose ancillas have at least $D$ free neighbors. Let $Q$ consist of
+For closed $A$, let $J$ index rows of weight at least $D$ whose
+ancillas have at least $D$ free neighbors. Let $Q$ consist of
 all $c\in\mathcal C(P)$ extending at least one such row.
 
 \noindent\textbf{Recursion} (line~\ref{line:recurse}).
-For each $c\in Q$, call \textsc{Visit} on $P$ extended by $c$.
+For each $c\in Q$, call \textsc{Visit} on $P$ with $c$ appended.
 If $Q=\varnothing$, backtrack.
 
 \Needspace{16\baselineskip}
@@ -73,14 +74,15 @@ If $Q=\varnothing$, backtrack.
 \end{algorithmic}
 \end{small}
 
-In \cref{fig:space-grid-example}(a), line~\ref{line:first} tries
-$g_0(1)=X$ and $g_4(1)=Z$, so line~\ref{line:open} forces vertex~3.
-In (b), only $g_4$ qualifies (line~\ref{line:eligible}), leaving
-vertices~5 and~7 (line~\ref{line:extend}). In (c), line~\ref{line:recurse}
-tries $g_4(5)=X$ and $g_8(5)=Z$, so line~\ref{line:open} forces vertex~7.
-In (d), every column contains $X$ and $Z$, so line~\ref{line:prune} passes
-at $D=2$. Line~\ref{line:accept} accepts since $k_A=4-3=1$.
-The logical operator $ZZII\in U_A^\perp\setminus U_A$ shows that $d=2$.
+In \cref{fig:space-grid-example}(a), $g_0(1)=X$ and $g_4(1)=Z$
+(line~\ref{line:first}) force $q=3$ (line~\ref{line:open}).
+In (b), both columns have entries $(X,Z)^\top$. Only $g_4$ qualifies
+(line~\ref{line:eligible}), leaving $5$ or $7$ (line~\ref{line:extend}).
+In (c), $g_4(5)=X$ and $g_8(5)=Z$ (line~\ref{line:recurse}) force
+$q=7$ (line~\ref{line:open}). In (d), each column has $X$ and $Z$, so
+line~\ref{line:prune} passes at $D=2$. Line~\ref{line:accept} accepts ($k_A=1$).
+All rows commute with $ZZII$, yet no product of rows equals it.
+Thus $ZZII\in U_A^\perp\setminus U_A$ and $d=2$.
 
 \subsection{Correctness}\label{sec:direct-proof}
 The syndrome of an error records which rows anticommute with it. To justify
@@ -151,13 +153,14 @@ The set $T$ is closed and live. By \cref{lem:local}, $d(U_B)\ge D$.
 If every row satisfies \eqref{eq:cut}, \cref{thm:cut} gives
 $k_A+k_{B\setminus A}>0$,
 contradicting minimality. Since $|B|\ge D\ge2$, a column with at
-most one nonidentity axis would give a closed singleton on which no row reaches
+most one distinct nonidentity entry would give a closed singleton on which no row reaches
 weight~$D$.
 \end{proof}
 
-If $\Delta<2D$, line~\ref{line:eligible} gives $J=\varnothing$. The incidence vectors of
-$\delta(c)$ then sum to zero on $B$ and on no proper nonempty subset,
-forming a binary matroid circuit.
+If $\Delta<2D$, line~\ref{line:eligible} gives $J=\varnothing$.
+The incidence vectors of $\delta(c)$ for columns indexed by $B$ then
+form a binary matroid circuit. They sum to zero, and no proper nonempty
+subset does.
 
 \begin{theorem}[Direct search]\label{thm:direct}
 The search terminates and correctly decides \cref{prob:direct}.
@@ -170,20 +173,21 @@ distance at least $D$ by \cref{lem:local}.
 
 Conversely, restrict a solution to $B$ from \cref{cor:minimal}.
 Drop empty rows and keep each remaining row's ancilla.
-Line~\ref{line:first} can start with any column of $B$. Every prefix
+Line~\ref{line:first} can start with any column indexed by $B$. Every prefix
 passes line~\ref{line:prune}. If line~\ref{line:open} chooses $p$,
 some remaining column closes $p$. At a nonempty proper closed prefix,
 minimality gives $k_A=0$. By \cref{cor:minimal}, some row has weight
 at least $D$ on $A$ and uses at least $D$ free neighbors in
 $B\setminus A$, so its index lies in $J$ (line~\ref{line:eligible}).
-Either way, line~\ref{line:recurse} can add a remaining column of $B$
-until line~\ref{line:accept} accepts~$B$.
+In either case, $Q$ contains a column indexed by $B\setminus A$.
+Thus line~\ref{line:recurse} can reach the prefix on $B$, which
+line~\ref{line:accept} accepts.
 \end{proof}
 
 \subsection{Incremental Distance Test}
 To implement line~\ref{line:prune}, check \eqref{eq:test} on bases of $K_A$ and $L_A$. At each new vertex $q$,
 insert the syndromes of $X_q$ and $Z_q$ into a binary echelon basis
-with Pauli representatives. Each dependent column gives a kernel vector
+with Pauli representatives. Each dependent syndrome yields a kernel vector
 with a distinct free coordinate. These vectors form a basis of $K_A$.
 
 To update $L_A(b)$ for line~\ref{line:prune} with $b\ge1$, keep the old
