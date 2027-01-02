@@ -1,43 +1,51 @@
 \section{The SPACE Algorithm}\label{sec:algebra}
 Given a hardware graph $G$ and a target distance $D$, SPACE solves
 \cref{prob:direct} by constructing the PCM and its placement one
-column at a time.
+column at a time. See \textsc{Space} (lines~\ref{line:space}--\ref{line:no})
+and \textsc{Visit} (lines~\ref{line:visit}--\ref{line:recurse}) on page~\pageref{line:space}.
 
 \subsection{Column Extension}\label{sec:direct-search}
-\noindent\textbf{The first column.}
-SPACE starts with an empty PCM. It chooses a vertex $q$ for the first
-data qubit and a subset of its neighbors for the ancillas. Each chosen ancilla
-$a$ starts a row $g_a$ with $g_a(q)\in\{X,Y,Z\}$. SPACE tries every
-first column with at least two distinct nonidentity factors.
-In \cref{fig:space-grid-example}(a), we choose $q=1$, set $g_0(1)=X$
-and $g_4(1)=Z$, and leave vertex~2 free.
+\noindent\textbf{The first column} (lines~\ref{line:space}--\ref{line:no}).
+Starting with the empty PCM $\varnothing$, choose a data vertex $q$ and a subset of
+its neighbors as ancillas. For each chosen $a$, set $g_a(q)\in\{X,Y,Z\}$,
+using at least two distinct factors. Let $\mathcal C(\varnothing)$ be the set
+of all such first columns. Call $\textsc{Visit}([c])$ for each
+$c\in\mathcal C(\varnothing)$. If all calls fail, return~$\no$.
 
-\paragraph{Subsequent columns.}
-A \emph{prefix} $P$ records the columns on data vertices $A$ and the
-ancilla $a_i$ of each active row $h_i=g_{a_i}$. Let $F$ be the
-remaining free vertices. Choose $q\in F$ and a subset of
-$N_G(q)\setminus A$. Each chosen neighbor either keeps its existing
-row or becomes the ancilla of a new row with identities on $A$.
-At $q$, assign each selected row a factor in $\{X,Y,Z\}$ and
-every other row~$I$.
+\noindent\textbf{The prefix} (line~\ref{line:visit}).
+The prefix $P$ passed to \textsc{Visit} records the columns on
+data vertices $A$ and the ancilla $a_i$ of each active row $h_i=g_{a_i}$.
+Let $F$ be the remaining free vertices.
 
-Write $\mathcal C(P)$ for all such columns with at least two distinct
-nonidentity factors (\cref{cor:minimal}).
+\noindent\textbf{Candidate columns} (lines~\ref{line:first}, \ref{line:open} and~\ref{line:extend}).
+To form $c\in\mathcal C(P)$, choose $q\in F$ and ancillas from
+$N_G(q)\setminus A$. Each selected ancilla keeps its row or, if free,
+starts one with identities on $A$. At $q$, give each selected row a factor in
+$\{X,Y,Z\}$ and all others $I$. At least two distinct nonidentity
+factors must occur (\cref{cor:minimal}).
 
-\paragraph{After each addition.}
-Let $U_A=\Span_{\F}\{\restr{h_i}{A}\}$ be the current row span.
-Backtrack if a Pauli of weight below $D$ commutes with every row
-but lies outside~$U_A$.
+\noindent\textbf{Pruning} (line~\ref{line:prune}).
+Return from this call if a Pauli of weight below $D$ commutes with
+every row but lies outside the current row span $U_A=\Span_{\F}\{\restr{h_i}{A}\}$.
 
-Two rows that anticommute on $A$ form an \emph{open pair}.
-Adding column $c$ opens or closes exactly the pairs $\delta(c)$ with
-distinct nonidentity factors in $c$. Every completion must toggle each
-open pair an odd number of times. Since column order is arbitrary,
-choose one open pair $p$ and try every $c$ with $p\in\delta(c)$.
+\noindent\textbf{Open pairs} (lines~\ref{line:ifopen}--\ref{line:open}).
+Choose any \emph{open pair} $p$, two rows that anticommute on $A$.
+Column $c$ opens or closes exactly the pairs $\delta(c)$ that receive
+distinct nonidentity factors. Every completion must toggle $p$ an odd
+number of times.
+Since columns can be reordered, set $Q=\{c\in\mathcal C(P):p\in\delta(c)\}$.
 
-If all rows commute, $A$ is \emph{closed}. Accept if
-$k_A=|A|-\dim U_A>0$. Otherwise try every column extending a row of
-weight at least $D$ whose ancilla has at least $D$ free neighbors.
+\noindent\textbf{Acceptance} (lines~\ref{line:iflive}--\ref{line:accept}).
+If all rows commute ($A$ is \emph{closed}) and $k_A=|A|-\dim U_A>0$, accept~$P$.
+
+\noindent\textbf{Continuing at $k_A=0$} (lines~\ref{line:closed}--\ref{line:endif}).
+For a closed prefix, let $J$ index rows of weight at least $D$
+whose ancillas have at least $D$ free neighbors. Let $Q$ consist of
+all $c\in\mathcal C(P)$ extending at least one such row.
+
+\noindent\textbf{Recursion} (line~\ref{line:recurse}).
+For each $c\in Q$, call \textsc{Visit} on $P$ extended by $c$.
+If $Q=\varnothing$, backtrack.
 
 \Needspace{16\baselineskip}
 \begin{small}
@@ -46,33 +54,33 @@ weight at least $D$ whose ancilla has at least $D$ free neighbors.
 \makeatother
 \algtext*{EndProcedure}
 \begin{algorithmic}[1]
-\Procedure{Space}{$G,D$}
-  \State \textbf{for each} first column $c\in\mathcal C(\varnothing)$ \textbf{do} \Call{Visit}{$[c]$}
-  \State \Return $\no$ \Comment{Every first column has been tried.}
+\Procedure{Space}{$G,D$}\label{line:space}
+  \State \label{line:first}\textbf{for each} first column $c\in\mathcal C(\varnothing)$ \textbf{do} \Call{Visit}{$[c]$}
+  \State \label{line:no}\Return $\no$ \Comment{Every first column has been tried.}
 \EndProcedure
-\Procedure{Visit}{$P$}
+\Procedure{Visit}{$P$}\label{line:visit}
   \State \label{line:prune}\textbf{if} some $e\in U_A^\perp\setminus U_A$ has $\wt(e)<D$ \textbf{then return}
-  \If{some pair is open}
+  \If{some pair is open}\label{line:ifopen}
     \State \label{line:open}Choose one open pair $p$ and set $Q\gets\{c\in\mathcal C(P):p\in\delta(c)\}$
-  \ElsIf{$k_A>0$}
+  \ElsIf{$k_A>0$}\label{line:iflive}
     \State \label{line:accept}\textbf{output} the PCM and placement in $P$ \textbf{and halt}
-  \Else
+  \Else\label{line:closed}
     \State \label{line:eligible}$J\gets\{i:\wt(\restr{h_i}{A})\ge D,\ |N_G(a_i)\cap F|\ge D\}$
-    \State $Q\gets\{c\in\mathcal C(P):c\text{ extends at least one row indexed by }J\}$
-  \EndIf
-  \State \textbf{for each} $c\in Q$ \textbf{do} \Call{Visit}{$P$ extended by $c$} \Comment{Backtrack if $Q=\varnothing$.}
+    \State \label{line:extend}$Q\gets\{c\in\mathcal C(P):c\text{ extends at least one row indexed by }J\}$
+  \EndIf\label{line:endif}
+  \State \label{line:recurse}\textbf{for each} $c\in Q$ \textbf{do} \Call{Visit}{$P$ extended by $c$} \Comment{Backtrack if $Q=\varnothing$.}
 \EndProcedure
 \end{algorithmic}
 \end{small}
 
-In \cref{fig:space-grid-example}(a), line~\ref{line:open} forces vertex~3,
-the only free common neighbor of ancillas~0 and~4. In (b), $k_A=0$
-and only $g_4$ qualifies in line~\ref{line:eligible}, leaving vertices~5 and~7.
-In (c), $g_4(5)=X$ and $g_8(5)=Z$ force vertex~7.
-In (d), every column contains $X$ and $Z$, so no weight-one Pauli
-commutes with all rows. Since $k_A=4-3=1$, line~\ref{line:accept} accepts
-at $D=2$. The logical operator $ZZII\in U_A^\perp\setminus U_A$
-shows that the distance is exactly two.
+In \cref{fig:space-grid-example}(a), line~\ref{line:first} tries
+$g_0(1)=X$ and $g_4(1)=Z$, so line~\ref{line:open} forces vertex~3.
+In (b), only $g_4$ qualifies (line~\ref{line:eligible}), leaving
+vertices~5 and~7 (line~\ref{line:extend}). In (c), line~\ref{line:recurse}
+tries $g_4(5)=X$ and $g_8(5)=Z$, so line~\ref{line:open} forces vertex~7.
+In (d), every column contains $X$ and $Z$, so line~\ref{line:prune} passes
+at $D=2$. Line~\ref{line:accept} accepts since $k_A=4-3=1$.
+The logical operator $ZZII\in U_A^\perp\setminus U_A$ shows that $d=2$.
 
 \subsection{Correctness}\label{sec:direct-proof}
 The syndrome of an error records which rows anticommute with it. To justify
@@ -82,7 +90,7 @@ the test in line~\ref{line:prune}, define
  L_A(b)&=\Span\{e\in K_A:\wt(e)\le b\},\qquad L_A=L_A(D-1).\label{eq:short}
 \end{align}
 We call $A$ \emph{live} if $K_A$ contains an anticommuting pair.
-For closed $A$, the symplectic quotient $K_A/U_A$ has dimension
+At line~\ref{line:iflive}, $A$ is closed. The symplectic quotient $K_A/U_A$ has dimension
 $2k_A$, so liveness is equivalent to $k_A>0$.
 
 \begin{lemma}[Permanent obstruction]\label[lemma]{lem:local}
@@ -103,7 +111,8 @@ live $A$, apply \eqref{eq:d} directly to $U_A$. Extending a pair
 by identities preserves its symplectic product and both zero syndromes.
 \end{proof}
 
-We next justify restricting the search to extensions of rows in $J$ when $A$ is closed and $k_A=0$.
+We next justify keeping only columns that extend at least one row indexed by $J$
+(lines~\ref{line:eligible}--\ref{line:extend}).
 
 \begin{theorem}[Closed-cut decomposition]\label{thm:cut}
 Let $B=A\sqcup C$ be closed and live with $d(U_B)\ge D$.
@@ -125,9 +134,10 @@ disjoint supports across the cut. Taking dimensions gives the
 formula for $k_B$, and \cref{lem:local} gives the distance bound.
 \end{proof}
 
-The strict inequality in \eqref{eq:cut} matters. In \cref{fig:space-grid-example}(d),
+The strict bound in \eqref{eq:cut} matters for line~\ref{line:eligible}.
+In \cref{fig:space-grid-example}(d),
 $g_4=ZZXX$ has weight $D=2$ on both $\{1,3\}$ and $\{5,7\}$.
-Each side has checks $XX,ZZ$ and encodes zero logical qubits, yet
+On each side, $XX$ and $ZZ$ encode no logical qubit, yet
 the full code encodes one.
 
 \begin{corollary}[Minimal live block]\label[corollary]{cor:minimal}
@@ -145,7 +155,7 @@ most one nonidentity axis would give a closed singleton on which no row reaches
 weight~$D$.
 \end{proof}
 
-If $\Delta<2D$, then $J=\varnothing$ at closure. The incidence vectors of
+If $\Delta<2D$, line~\ref{line:eligible} gives $J=\varnothing$. The incidence vectors of
 $\delta(c)$ then sum to zero on $B$ and on no proper nonempty subset,
 forming a binary matroid circuit.
 
@@ -153,32 +163,34 @@ forming a binary matroid circuit.
 The search terminates and correctly decides \cref{prob:direct}.
 \end{theorem}
 \begin{proof}
-Each step uses a new data vertex and has finitely many choices. Every
-witness satisfies \eqref{eq:direct}, is closed with $k_A>0$, and has
+Each call in lines~\ref{line:first} and~\ref{line:recurse} adds a new data
+vertex, and branching is finite. Every witness in line~\ref{line:accept}
+satisfies \eqref{eq:direct}, is closed with $k_A>0$, and has
 distance at least $D$ by \cref{lem:local}.
 
 Conversely, restrict a solution to $B$ from \cref{cor:minimal}.
-Drop empty rows. The remaining ancillas still suffice. Start with any column of
-$B$. Every prefix passes \eqref{eq:test}. If a pair is open, some
-remaining column closes the chosen pair. At a nonempty proper closed
-prefix, minimality gives $k_A=0$. By \cref{cor:minimal}, some row
-has weight at least $D$ on $A$ and uses at least $D$ free neighbors
-on $B\setminus A$. Its index belongs to $J$. In either case
-$Q$ contains a remaining column of $B$, so the search can reach
-and accept~$B$.
+Drop empty rows and keep each remaining row's ancilla.
+Line~\ref{line:first} can start with any column of $B$. Every prefix
+passes line~\ref{line:prune}. If line~\ref{line:open} chooses $p$,
+some remaining column closes $p$. At a nonempty proper closed prefix,
+minimality gives $k_A=0$. By \cref{cor:minimal}, some row has weight
+at least $D$ on $A$ and uses at least $D$ free neighbors in
+$B\setminus A$, so its index lies in $J$ (line~\ref{line:eligible}).
+Either way, line~\ref{line:recurse} can add a remaining column of $B$
+until line~\ref{line:accept} accepts~$B$.
 \end{proof}
 
 \subsection{Incremental Distance Test}
-Test \eqref{eq:test} on bases of $K_A$ and $L_A$. At each new vertex $q$,
+To implement line~\ref{line:prune}, check \eqref{eq:test} on bases of $K_A$ and $L_A$. At each new vertex $q$,
 insert the syndromes of $X_q$ and $Z_q$ into a binary echelon basis
 with Pauli representatives. Each dependent column gives a kernel vector
 with a distinct free coordinate. These vectors form a basis of $K_A$.
 
-For $L_A(b)$ with $b\ge1$, keep the previous basis and start from
-each of $X_q,Y_q,Z_q$, adapting the linked-cluster method~\cite{linked}.
-At zero syndrome, insert the error and end the branch. Otherwise, if its weight
-is below $b$, choose a violated row and try every factor on an unused
-vertex of $A$ that flips this row.
+To update $L_A(b)$ for line~\ref{line:prune} with $b\ge1$, keep the old
+basis and run a linked-cluster search~\cite{linked} from each of $X_q,Y_q,Z_q$.
+At zero syndrome, insert the error and end the branch. Otherwise, if its
+weight is below $b$, choose a violated row and try every factor on an
+unused vertex of $A$ that flips it.
 
 \begin{lemma}[First return]\label[lemma]{lem:return}
 The updated basis spans $L_A(b)$.
@@ -191,5 +203,4 @@ first return $e'$. Then $e+e'$ avoids $q$, has zero syndrome and
 weight at most $b$, and lies in the old span.
 \end{proof}
 
-Open prefixes may use $b<D-1$ to save work. Acceptance requires
-the full test at $D-1$.
+At open prefixes, line~\ref{line:prune} may use $b<D-1$. Acceptance in line~\ref{line:accept} requires the full test at $D-1$.
