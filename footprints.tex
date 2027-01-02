@@ -1,7 +1,7 @@
 \subsection{Extensions to two ancillas}\label{sec:footprints}
 To allow a second ancilla, we generalize the contact rule
 in \eqref{eq:direct}. A row $h_i$ now has a \emph{footprint}
-$(R_i,C_i)$ consisting of its ancilla sites $R_i$ and its required
+$(R_i,C_i)$ consisting of its ancilla vertices $R_i$ and its required
 data contacts $C_i$.
 The $R_i$ are pairwise disjoint subsets of $V\setminus T$.
 Write $W_i=(\bigcup_{v\in R_i} N_G(v))\setminus R_i$ for their reach.
@@ -15,19 +15,19 @@ in \cref{fig:geometries}.
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}[scale=.82,
-   site/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=9pt},
+   vertex/.style={circle,draw=ink,fill=white,inner sep=0pt,minimum size=9pt},
    aux/.style={rectangle,draw=ink,fill=ink,inner sep=0pt,minimum size=9pt},
    hit/.style={circle,draw=amber,line width=1pt,fill=amber!16,inner sep=0pt,minimum size=11pt},
    link/.style={line width=.85pt,draw=neutral}]
 \begin{scope}[xshift=0cm]
- \foreach \a in {0,90,180,270}{\draw[link] (0,0)--(\a:1) node[site]{};}
+ \foreach \a in {0,90,180,270}{\draw[link] (0,0)--(\a:1) node[vertex]{};}
  \node[aux] at (0,0){};
  \node at (0,-1.62){\small Direct};
 \end{scope}
 \begin{scope}[xshift=5.0cm]
  \draw[link] (-.78,0)--(.78,0);
  \foreach \s in {-1,1}{
-  \foreach \a in {0,90,270}{\draw[link] (\s*.78,0)--++({\s*cos(\a)}, {sin(\a)}) node[site]{};}
+  \foreach \a in {0,90,270}{\draw[link] (\s*.78,0)--++({\s*cos(\a)}, {sin(\a)}) node[vertex]{};}
   \node[aux] at (\s*.78,0){};
  }
  \node at (0,-1.62){\small Bridge};
@@ -35,7 +35,7 @@ in \cref{fig:geometries}.
 \begin{scope}[xshift=10.6cm]
  \foreach \s in {-1,1}{
     \draw[link] (0,1)--(\s*1,0)--(0,-1);
-    \foreach \z in {-1,1}{\draw[link] (\s*1,0)--(\s*1.95,\z*.72) node[site]{};}
+    \foreach \z in {-1,1}{\draw[link] (\s*1,0)--(\s*1.95,\z*.72) node[vertex]{};}
     \node[aux] at (\s*1,0){};
     \node[hit] at (0,\s*1){};
  }
@@ -52,16 +52,16 @@ three geometries. Additional hardware edges may be left unused.}
 \noindent
 A direct footprint uses one ancilla and $C_i=\varnothing$. A bridge
 footprint uses two adjacent ancillas and $C_i=\varnothing$. A tangled
-footprint uses two ancillas $u,v$ and specifies two distinct sites
+footprint uses two ancillas $u,v$ and specifies two distinct vertices
 in $N_G(u)\cap N_G(v)$ as $C_i$. The ancillas need not be adjacent.
 The four \emph{policies} are $\direct$ (direct footprints),
 $\bridge$ (direct or bridge), $\tangled$ (direct or tangled), and
 $\mixed$ (all three). In particular a Direct solution belongs to every
-policy. A row is under no obligation to use every reachable site.
+policy. A row is under no obligation to use every reachable vertex.
 For maximum degree $\Delta$, the maximum row weight $w$ is at most
 $\Delta$ for Direct and at most $2\Delta-2$ for the two-ancilla types.
 In the latter bound the two counted incidences are either the internal
-edge or two shared sites.
+edge or two shared vertices.
 
 \paragraph{Why two geometries?}
 In flag-bridge extraction, adjacent ancillas share the measurement of
@@ -69,22 +69,22 @@ one stabilizer~\cite{lao}. For a $Z$ check, entangling the ancillas
 allows disjoint groups of data-to-ancilla gates to act locally.
 Undoing the encoding separates a syndrome outcome from a flag outcome.
 Bridge layouts also occur in the placement of fixed codes by
-QECC-Synth~\cite{yin}. Our Bridge rule retains the two-site connectivity
-requirement. The resulting geometry alone gives no guarantee that a
+QECC-Synth~\cite{yin}. Our Bridge rule requires the two ancilla
+vertices to be adjacent. The resulting geometry alone gives no guarantee that a
 flag will detect a particular fault.
 
 Tangled extraction instead uses two commuting Pauli operators whose
-local factors anticommute at two common data sites~\cite{geher}.
+local factors anticommute at two common data vertices~\cite{geher}.
 For example, $XXXXII$ and $IIZZZZ$ have product $-XXYYZZ$.
-Reversing the relative gate order at one shared site induces an
+Reversing the relative gate order at one shared vertex induces an
 effective interaction between the ancillas. The parity of their
 $Y$-basis outcomes measures the product, with a Clifford correction
 to the data. This explains both highlighted contacts in
 \cref{fig:geometries}. SPACE represents the product by one row and
-ignores its overall sign. At either common site any desired Pauli
+ignores its overall sign. At either common vertex any desired Pauli
 factor can be obtained up to phase as the product of the other two.
-Global gate order, frame updates, noisy readout and decoding lie
-outside this static model.
+Global gate order, frame updates, noisy readout and decoding
+lie~outside~this~static~model.
 
 \paragraph{Comparing policies.}
 The synthesis problem of \cref{sec:model} now uses the footprints allowed

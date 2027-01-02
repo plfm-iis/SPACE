@@ -1,10 +1,10 @@
 \section{Implementation and complexity}\label{sec:implementation}
 \paragraph{Precomputation and rollback.}
-For each site we list the footprint labels that reach it and enumerate
+For each vertex we list the footprint labels that reach it and enumerate
 compatible nonempty subsets, normalized over the Pauli axes.
 Each column is indexed under every pair it toggles.
 An open-pair pivot can be selected by estimating the number of
-repairs from the static list and the remaining reachable sites.
+repairs from the static list and the remaining reachable vertices.
 The estimate only determines order. The branch set must still contain
 every legal repair. Bit masks track occupancy, mandatory corners,
 support and pair parity. Echelon pivots are inserted without changing
@@ -16,20 +16,20 @@ subtrees finish.
 
 \paragraph{Multiplicity.}
 If $w<2D$ and every two compatible rows have at most three common
-reachable sites, a fixed labelled minimal block has at most one path
+reachable vertices, a fixed labelled minimal block has at most one path
 from a fixed full root under deterministic pivoting. Indeed, the number
 of actual anticommuting contacts of a pair is even and at most three.
 An open pair on the path therefore has exactly one remaining compensating
 column of the target. Closed proper prefixes are impossible.
 This argument does not identify distinct choices of root or distinct
-generating sets. With four common sites there could be three remaining
+generating sets. With four common vertices there could be three remaining
 repairs of the same pair in a target.
 
 \paragraph{Worst-case bounds.}
 Let $M$ be the number of allowed footprint labels and $R$ the maximum
-number reaching any one site. At most $\Delta$ rows touch one column,
+number reaching any one vertex. At most $\Delta$ rows touch one column,
 since each must consume a distinct physical neighbor. Let $P$ be the maximum
-number of column patterns at a site, including one-axis patterns for the
+number of column patterns at a vertex, including one-axis patterns for the
 second pass. Counting all axis assignments gives
 \begin{equation}
  P\le \sum_{j=1}^{\min(\Delta,R)}\binom{R}{j}3^j .
@@ -42,8 +42,8 @@ $O(M^2)$ entries and there are $O(NP\Delta^2)$ column-to-pair
 references.
 
 The depth is at most $N$. A coarse bound on node visits per pass is
-$\sum_{j=0}^N N!P^j/(N-j)!$, allowing every ordered choice of sites.
-For a projection pass with $w<2D$, a pivot confines each next site to
+$\sum_{j=0}^N N!P^j/(N-j)!$, allowing every ordered choice of vertices.
+For a projection pass with $w<2D$, a pivot confines each next vertex to
 the common reach of two rows. With maximum common reach $s$ the
 bound improves to $NP\sum_{j=0}^{N-1}(sP)^j$ visits, excluding the
 empty state. This upper bound is still exponential at fixed degree. Completion can force one particular corner, or branch through a

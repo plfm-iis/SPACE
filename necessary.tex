@@ -5,7 +5,7 @@ block $B$. The minimization takes place before choosing an orbit
 representative. It is a proof device, with no optimization subroutine.
 Any dependent row could be dropped. Changing the generating basis
 preserves every restricted span since restriction is linear.
-In particular, the sites seeing two axes, the closed subsets and the
+In particular, the vertices seeing two axes, the closed subsets and the
 live subsets stay the same. A change of generators may affect
 extendibility to the original data set. This is why the argument
 applies only to the projection pass.
@@ -38,7 +38,7 @@ has to commute on the prefix. Other pairs may still be open.
 \begin{proposition}[A partner across an endpoint division]\label[proposition]{prop:partner}
 Divide the reach of a two-ancilla row $h$ into two disjoint parts,
 each inside the neighborhood of its corresponding endpoint. Suppose
-one part contains fewer than $D$ sites. Some other row must
+one part contains fewer than $D$ vertices. Some other row must
 anticommute with $h$ on each of the two parts.
 \end{proposition}
 \begin{proof}
@@ -52,12 +52,12 @@ cases one ancilla suffices, contradicting minimality.
 
 For each tested division, precompute the other footprints with a
 possible contact on both sides. As soon as one of these partners
-anticommutes with $h$ at a committed site, we conservatively stop
+anticommutes with $h$ at a committed vertex, we conservatively stop
 testing this division. Otherwise both required anticommuting contacts
 must still be available. Prune if every possible partner lacks a free
-site on one side or conflicts with the committed geometry. On the
+vertex on one side or conflicts with the committed geometry. On the
 open square a Bridge row has one division. A Tangled row has four,
-obtained by assigning each of two common sites to either endpoint.
+obtained by assigning each of two common vertices to either endpoint.
 This rule makes no assumption on the rank of the prefix.
 
 \subsection{Deferring enumeration of short errors}\label{sec:defer}

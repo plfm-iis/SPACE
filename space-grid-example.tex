@@ -7,16 +7,16 @@
 \providecolor{amber}{HTML}{AA4722}
 \providecolor{neutral}{HTML}{53697A}
 \begin{tikzpicture}[x=1pt,y=1pt,
-  site/.style={inner sep=0pt,outer sep=0pt,minimum size=15pt,
+  vertex/.style={inner sep=0pt,outer sep=0pt,minimum size=15pt,
                font=\sffamily\small,fill=white},
-  idle/.style={site,circle,draw=neutral!48,text=neutral!90,line width=.55pt},
-  prior/.style={site,circle,draw=ink!86,fill=ink!5,text=ink,
+  idle/.style={vertex,circle,draw=neutral!48,text=neutral!90,line width=.55pt},
+  prior/.style={vertex,circle,draw=ink!86,fill=ink!5,text=ink,
                font=\sffamily\small\bfseries,line width=.95pt},
-  added/.style={site,circle,draw=amber,fill=amber,text=white,
+  added/.style={vertex,circle,draw=amber,fill=amber,text=white,
                font=\sffamily\small\bfseries,line width=1pt},
-  aux/.style={site,rectangle,draw=ink,fill=ink,text=white,
+  aux/.style={vertex,rectangle,draw=ink,fill=ink,text=white,
               font=\sffamily\small\bfseries,line width=.7pt},
-  next/.style={site,circle,draw=signal,text=signal!85!black,fill=signal!4,
+  next/.style={vertex,circle,draw=signal,text=signal!85!black,fill=signal!4,
                font=\sffamily\small\bfseries,line width=1.1pt,
                dash pattern=on 2.25pt off 1.25pt},
   wire/.style={draw=neutral!38,line width=.6pt},
@@ -24,7 +24,7 @@
   key/.style={anchor=west,inner sep=0pt,font=\footnotesize,text=ink},
   matrixentry/.style={inner sep=0pt,text=ink,font=\small},
   arrow/.style={line width=1pt,draw=neutral!90,->,>=stealth}]
-% #1 panel, #2 heading, #3 ordered data sites, #4 number of active rows,
+% #1 panel, #2 heading, #3 ordered data vertices, #4 number of active rows,
 % #5 vertex roles, #6 ancilla/row-number/ordered Pauli word.
 \newcommand{\spaceStep}[6]{%
   \foreach \s in {0,...,8}
@@ -33,7 +33,7 @@
     \draw[wire] (p\a)--(p\b);
   \node[heading] at (36,23) {\textbf{(#1)}\enspace #2};
   \foreach \s/\role in {#5} \node[\role] (q\s) at (p\s) {\s};
-  \def\sites{#3}%
+  \def\dataVertices{#3}%
   \pgfmathtruncatemacro{\cols}{dim({#3})}
   \pgfmathsetmacro{\startx}{54-8.5*\cols}
   \pgfmathsetmacro{\lastx}{\startx+17*(\cols-1)}
@@ -43,7 +43,7 @@
   \draw[neutral!55,line width=.48pt]
       ({\startx-29},-101) -- ({\lastx+8.5},-101)
       ({\startx-10},-89.5) -- ({\startx-10},\bottom);
-  \foreach \s [count=\j] in \sites {
+  \foreach \s [count=\j] in \dataVertices {
     \def\clr{ink}
     \ifnum\j=\cols\relax\def\clr{amber}\fi
     \node[inner sep=0pt,text=\clr,font=\sffamily\bfseries\footnotesize]
@@ -66,22 +66,22 @@
   }
 }
 \begin{scope}
-  \spaceStep{a}{Choose site 1}{1}{2}
+  \spaceStep{a}{Choose vertex 1}{1}{2}
     {0/aux,1/added,2/idle,3/next,4/aux,5/idle,6/idle,7/idle,8/idle}
     {0/1/{X},4/2/{Z}}
 \end{scope}
 \begin{scope}[xshift=120pt]
-  \spaceStep{b}{Site 3 is forced}{1,3}{2}
+  \spaceStep{b}{Vertex 3 is forced}{1,3}{2}
     {0/aux,1/prior,2/idle,3/added,4/aux,5/next,6/idle,7/next,8/idle}
     {0/1/{X,X},4/2/{Z,Z}}
 \end{scope}
 \begin{scope}[xshift=240pt]
-  \spaceStep{c}{Choose site 5}{1,3,5}{3}
+  \spaceStep{c}{Choose vertex 5}{1,3,5}{3}
     {0/aux,1/prior,2/idle,3/prior,4/aux,5/added,6/idle,7/next,8/aux}
     {0/1/{X,X,I},4/2/{Z,Z,X},8/3/{I,I,Z}}
 \end{scope}
 \begin{scope}[xshift=360pt]
-  \spaceStep{d}{Site 7 is forced}{1,3,5,7}{3}
+  \spaceStep{d}{Vertex 7 is forced}{1,3,5,7}{3}
     {0/aux,1/prior,2/idle,3/prior,4/aux,5/prior,6/idle,7/added,8/aux}
     {0/1/{X,X,I,I},4/2/{Z,Z,X,X},8/3/{I,I,Z,Z}}
 \end{scope}
@@ -89,7 +89,7 @@
   \draw[arrow] ({\x-10},-36) -- ({\x+10},-36);
 \begin{scope}[yshift=-161pt]
   \foreach \x/\role/\desc in
-    {25/added/New data site,130/prior/Earlier data site,244/next/Next candidate,365/aux/Ancilla}{
+    {25/added/New data vertex,130/prior/Earlier data vertex,244/next/Next candidate,365/aux/Ancilla}{
     \node[\role,minimum size=11pt] at (\x,0) {};
     \node[key] at ({\x+10},0) {\desc};
   }

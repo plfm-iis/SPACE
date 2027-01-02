@@ -41,13 +41,13 @@ the side length.
 \begin{table}[htbp]
 \centering
 \caption{Proof of the four optima on the $9\times9$ grid. The two
-marked searches count reserved corners in the site budget. The other
+marked searches count reserved corners in the vertex budget. The other
 three auxiliary searches count only data and ancillas. Workers are
 pinned to separate~physical~cores.}\label{tab:grid9}
 \small
 \begin{tabular}{@{}lrrlrr@{}}
 \toprule
-Search & $D$ & Site budget & Result & Visits & Seconds\\
+Search & $D$ & Vertex budget & Result & Visits & Seconds\\
 \midrule
 Direct witness & 5 & 81 & $\qcode{25,1,5}$ & 6,795,397 & 1.07\\
 Size bound & 3 & 13 & Excluded & 1,922,589 & 0.67\\
@@ -101,13 +101,13 @@ On a $5\times4$ grid, Direct attains two and fails at three.
 Bridge gives a $\qcode{7,1,3}$, and Tangled an $\qcode{8,1,3}$.
 Mixed fails at four, proving optimality for both witnesses.
 \Cref{tab:rowexample} gives the placements. In the right matrix
-the last row acts on sites $1,4,6,9,12$. The ancillas $5$ and $8$
+the last row acts on vertices $1,4,6,9,12$. The ancillas $5$ and $8$
 share contacts $4$ and $9$. The left matrix instead uses three
 adjacent pairs. These examples also illustrate why we allow
 arbitrary local Pauli factors.
 \begin{table}[htbp]
 \centering
-\caption{Distance-three witnesses on the same 20 sites. Site $(i,j)$
+\caption{Distance-three witnesses on the same 20 vertices. Vertex $(i,j)$
 has index $4i+j$, starting at zero. A single index denotes a Direct
 ancilla. The two columns of each half specify one PCM and its placement.}
 \label{tab:rowexample}
@@ -131,11 +131,11 @@ Data $0,5,7,9,12,14,17$&Ancillas&Data $1,4,6,9,11,12,14,17$&Ancillas\\
 
 \subsection{Device graphs}
 \Cref{tab:hardware} covers 24 device-derived inputs from 20 to 133
-sites. Three pairs of graphs are isomorphic after relabelling, leaving
+vertices. Three pairs of graphs are isomorphic after relabelling, leaving
 21 distinct topologies. We retain the individual records to distinguish
 the sources. The inputs include historical devices, reference backends
-and static specifications. We deduplicate directed couplings, retain
-isolated sites and relabel the vertices consecutively. The supplement
+and static specifications. We deduplicate directed couplings and number
+all vertices consecutively, including isolated ones. The supplement
 provides the edge lists and index maps. We determine the maximum for
 all four policies on 21 inputs. The Direct optima on the remaining
 inputs are seven for Willow Pink and five for both Cepheus and Berlin.
@@ -146,7 +146,7 @@ for Bridge and Tangled and 24 for Mixed.
 
 \paragraph{Sparse couplers.}
 On eight IBM graphs, no initial Mixed column survives. Every data
-site is limited to a single axis, excluded by \cref{cor:minimal},
+vertex is limited to a single axis, excluded by \cref{cor:minimal},
 or forces an anticommuting pair with no possible repair. This
 obstruction depends on dedicated ancillas and local footprints.
 On Almaden and Johannesburg, Bridge attains $\qcode{4,1,2}$.

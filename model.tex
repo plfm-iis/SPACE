@@ -1,75 +1,51 @@
 \section{Problem Formulation}\label{sec:model}
-Given a hardware graph, we seek a stabilizer code and a placement
-that maximize the static code distance while encoding at least one
-logical qubit. Each generator has its own measurement ancilla.
-
 \paragraph{Direct placement.}
-Let $G=(V,E)$ be a simple undirected graph on $N=|V|$ physical
-qubits, or \emph{sites}. Edges represent available couplings.
-Write $N_G(v)$ for the neighbors of site~$v$.
+Let $G=(V,E)$ be a finite simple undirected graph whose vertices
+represent physical qubits and whose edges represent available couplings.
+Let $N=|V|$ and let $\Delta$ be the maximum degree of $G$.
+Write $N_G(v)$ for the neighbors of~$v$.
 
-Choose $n$ data sites $T\subseteq V$ and an $m\times n$ PCM $H$
-over $\{I,X,Y,Z\}$ with columns indexed by~$T$. Each row $h_i$
-is a nonidentity Pauli operator with support
-$\supp(h_i)=\{q\in T:h_i(q)\ne I\}$ and weight
-$\wt(h_i)=|\supp(h_i)|$. A \emph{Direct} placement assigns each
-row $h_i$ an ancilla site $a_i$ such that
+Choose a set $T\subseteq V$ of $n$ data vertices. A PCM $H$ has one
+column per vertex in $T$ and $m$ nonidentity Pauli rows
+$h_i\in\{I,X,Y,Z\}^T$.
+Write $\supp(h)=\{q:h(q)\ne I\}$ and $\wt(h)=|\supp(h)|$ for the
+support and weight of a Pauli $h$. A \emph{Direct} placement assigns
+each row $h_i$ a dedicated ancilla $a_i$ such that
 \begin{equation}\label{eq:direct}
  a_i\in V\setminus T,\qquad a_i\ne a_j\quad(i\ne j),\qquad
  \supp(h_i)\subseteq N_G(a_i).
 \end{equation}
-Each ancilla must couple directly to every data qubit in its row's
-support. Hence $\wt(h_i)\le\deg_G(a_i)\le\Delta$, where $\Delta$ is
-the maximum degree of~$G$.
+Thus $\wt(h_i)\le\deg_G(a_i)\le\Delta$.
 
 \paragraph{Static code distance.}
-On a set $A$ of sites, we represent a Pauli operator up to phase by a
-binary vector $(x,z)\in\PP_A=\F^A\oplus\F^A$~\cite{gottesman}.
-At each site the pairs $(0,0),(1,0),(0,1),(1,1)$ represent
-$I,X,Z,Y$, respectively. The symplectic product
-$\br{(x,z)}{(x',z')}=x\cdot z'+z\cdot x'$ vanishes exactly when
-the two operators commute.
+On a set $A$ of vertices, represent a Pauli operator up to phase by
+$(x,z)\in\PP_A=\F^A\oplus\F^A$~\cite{gottesman}. At each vertex,
+$(0,0),(1,0),(0,1),(1,1)$ represent $I,X,Z,Y$, respectively.
+Two operators commute exactly when their symplectic product
+$\br{(x,z)}{(x',z')}=x\cdot z'+z\cdot x'$ vanishes.
 
-We identify each row $h_i$ with its binary vector in $\PP_T$.
-When the rows commute pairwise, their binary span
-$S(H)\coloneqq\Span_{\F}\{h_1,\ldots,h_m\}$ is the stabilizer space.
-Its elements are products of generators up to phase. For fixed $H$,
-write $S=S(H)$. The symplectic orthogonal complement $S^\perp$
-consists of the Pauli operators that commute with every row, including
-the stabilizers. The elements of $S^\perp\setminus S$ are the
-nontrivial logical Pauli operators. The number of logical qubits and, for $k\ge1$, the
-static code distance are
+For pairwise commuting rows, the stabilizer space is
+$S=S(H)\coloneqq\Span_{\F}\{h_1,\ldots,h_m\}\subseteq\PP_T$.
+Its symplectic orthogonal complement $S^\perp$ consists of the Paulis
+that commute with every row. The nontrivial logical Paulis are those in
+$S^\perp\setminus S$. The number of logical qubits and, for $k\ge1$,
+the static code distance are
 \begin{equation}\label{eq:d}
  k=n-\dim S,\qquad d(S)=\min\{\wt(e):e\in S^\perp\setminus S\}.
 \end{equation}
-Thus $d(S)\ge D$ exactly when every Pauli operator of weight less
-than $D$ that commutes with all rows belongs to $S$. This allows
-stabilizers of weight below~$D$.
-
-In \cref{fig:space-grid-example}(d), three independent rows on four
-data qubits give $k=4-3=1$. Each column contains both $X$ and $Z$,
-so every weight-one Pauli error anticommutes with some row.
-The operator $ZZII$ commutes with all rows but lies outside $S$.
-Only $ZZXX$ supplies the first two $Z$ factors, and no product of
-$XXII$ and $IIZZ$ cancels its two $X$ factors. Thus $d(S)=2$.
+Thus $d(S)\ge D$ exactly when every Pauli of weight below $D$
+that commutes with all rows belongs to~$S$.
 
 \begin{problem}[Stabilizer code synthesis with Direct placement]\label[problem]{prob:direct}
-Given a finite simple undirected graph $G=(V,E)$ and an integer $D\ge2$,
-decide whether there exist a nonempty set of data sites $T\subseteq V$,
-a PCM $H$ on $T$ with pairwise commuting nonidentity rows $h_1,\ldots,h_m$,
-and distinct ancilla sites $a_1,\ldots,a_m\in V\setminus T$ such
-that, with $S(H)\coloneqq\Span_{\F}\{h_1,\ldots,h_m\}$,
+Given a hardware graph $G$ and an integer $D\ge2$, decide whether
+there exist a set $T\subseteq V$ of data vertices, a PCM $H$ on $T$
+with pairwise commuting rows, and a placement satisfying
+\eqref{eq:direct} such that
 \[
- \supp(h_i)\subseteq N_G(a_i)\quad(1\le i\le m),\qquad
  |T|-\dim S(H)\ge1,\qquad d(S(H))\ge D.
 \]
 \end{problem}
 
-\Cref{prob:direct} leaves $n$, $m$ and $k$ free. With ideal syndrome
-measurements, distance $D$ suffices to correct errors on up to
-$\lfloor(D-1)/2\rfloor$ data qubits. Circuit faults are outside this model.
-
-Feasibility is monotone in $D$. To certify an optimum of $D$, it
-suffices to find a solution at $D$ and exclude all solutions at $D+1$.
-A timeout gives no such exclusion. On a nonempty graph, a single
-data qubit with no checks achieves distance one.
+The model leaves $n$, $m$ and $k$ free and excludes circuit faults.
+To certify that $D$ is optimal, we must find a solution at $D$ and
+rule out all solutions at $D+1$. A timeout does not rule out a solution.

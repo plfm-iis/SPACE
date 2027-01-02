@@ -1,18 +1,18 @@
 \section{Reducing the search tree}\label{sec:variants}
 These reductions apply to the projection pass. The completion pass
 retains its own root set because preserving a projected code can
-change the physical sites available to complete it.
+change the vertices available to complete it.
 
 \subsection{Ordering whole root columns}
-The baseline uses a representative of a site orbit to constrain
-subsequent data sites. Two columns at different sites in the same
+The baseline uses a representative of a vertex orbit to constrain
+subsequent data vertices. Two columns at different vertices in the same
 orbit can still describe very different local choices. We order each
-column together with its site, participating footprints and normalized
+column together with its vertex, participating footprints and normalized
 Pauli labels.
 Let a finite automorphism group $\Gamma$ act on the graph. Canonicalize
-a column by minimizing the site in its orbit, then minimizing
+a column by minimizing the vertex in its orbit, then minimizing
 the list of transformed footprints and renormalized labels among
-the transformations attaining that site. Give the resulting orbits
+the transformations attaining that vertex. Give the resulting orbits
 any total order, with rank $\rho$. Require the root to be canonical,
 and each subsequent block column $c$ to satisfy
 \begin{equation}\label{eq:anchor}
@@ -26,8 +26,8 @@ to a projected hit whenever a~feasible~code~exists.
 \begin{proof}
 Take a reduced projection of a minimal live block and choose a column
 of minimum orbit rank within it. Apply a single automorphism to the
-whole block that maps this column to its canonical site and footprint
-list. Normalize axes independently at each site after the transformation.
+whole block that maps this column to its canonical vertex and footprint
+list. Normalize axes independently at each vertex after the transformation.
 The rank of every column is unchanged. The chosen column can serve as
 the root, and every column on the path of \cref{lem:reach} passes
 \eqref{eq:anchor}. Equal ranks must remain allowed.
@@ -45,7 +45,7 @@ needs a contact outside the other endpoint's neighborhood. For $u$ the
 permitted set is $(N_G(u)\setminus N_G(v))\setminus\{u,v\}$.
 Mark each individual obligation as satisfied once a committed contact
 meets it. After \emph{any} column is committed, reject if an unsatisfied
-obligation has no remaining site. This catches the loss of a last
+obligation has no remaining vertex. This catches the loss of a last
 possible contact even when the current column did not touch that row.
 The reduction argument in \cref{sec:search} proves safety.
 
@@ -56,28 +56,28 @@ since projection is linear. It preserves closure, liveness and
 minimality of the block, and only frees physical resources.
 We can then reduce the footprints. If $m$ rows are already active
 on the path to that representative, the eventual number of data
-sites must be at least $m+1$. In addition, the quantum Singleton
+vertices must be at least $m+1$. In addition, the quantum Singleton
 bound \cite{singleton} gives $|B|\ge2D-1$. Thus an upper estimate $F$
-of the number of possible data sites, including those written, must obey
+of the number of possible data vertices, including those written, must obey
 \begin{equation}\label{eq:cap}
                        F\ge\max\{m+1,2D-1\}.
 \end{equation}
-We use all sites except committed ancillas and sites forbidden by the
+We use all vertices except committed ancillas and vertices forbidden by the
 root. We do not infer independence from the rank of a prefix.
 
 \paragraph{Indexing repair choices.}
-Group the precomputed repairs for each pair by the data site of the
-repair. Ignore unavailable sites and, on a square, skip domains in
+Group the precomputed repairs for each pair by the data vertex of the
+repair. Ignore unavailable vertices and, on a square, skip domains in
 which even the largest orbit rank falls below the root. Choose an
 open pair minimizing the sum of the remaining list lengths.
 This count is an upper bound because records may conflict with active
-footprints. Within a site the records are stored in descending orbit
+footprints. For each vertex, the records are stored in descending orbit
 rank. Ordering changes the shape of the tree without invalidating
 the pivot argument.
 
 \paragraph{Previewing a child.}
-Compute the child's open pairs and remaining sites before updating
-the algebraic state. If any open pair has no remaining common site,
+Compute the child's open pairs and remaining vertices before updating
+the algebraic state. If any open pair has no remaining common vertex,
 the child is impossible. If the child closes the block and $w<2D$,
 it must be the whole minimal block on any target path. Apply
 \eqref{eq:cap} with $F=|A|+1$, where $A$ is the parent, using even
@@ -89,7 +89,7 @@ candidate children.
 \subsection{Changing generators without changing the code}
 \begin{proposition}[Generator replacement]\label[proposition]{prop:fragment}
 Suppose a generator $h=a+c$ of a feasible block is split into
-two nonzero fragments on disjoint sites. Assume both fragments
+two nonzero fragments on disjoint vertices. Assume both fragments
 commute with the entire code and $\min\{\wt(a),\wt(c)\}<D$.
 One can replace $h$ by one of the two fragments without changing
 the row span. If \emph{both} choices are individually permitted by
