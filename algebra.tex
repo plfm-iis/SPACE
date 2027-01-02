@@ -301,35 +301,162 @@ In either case $Q$ contains a column indexed by $B\setminus A$.
 We may place it next, so line~\ref{line:recurse} can reach $B$, where line~\ref{line:accept} accepts.
 \end{proof}
 
-Let $K_A=U_A^\perp$ be the space of errors with zero syndrome,
-i.e., those commuting with every row. Write
-$L_A(b)=\Span_{\F}\{e\in K_A:\wt(e)\le b\}$ and $L_A=L_A(D-1)$.
-Since $K_A^\perp=U_A$, line~\ref{line:prune} passes exactly when
+\subsection{Incremental Distance Test}
+The syndrome of a Pauli error records which rows anticommute with it.
+Thus $U_A^\perp$ consists of all errors with zero syndrome.
+Line~\ref{line:prune} tests whether every such error of weight below $D$
+belongs to $U_A$. For~a~weight~cutoff~$b$,~let
+\[
+ L_A(b)=\Span_{\F}\{e\in U_A^\perp:\wt(e)\le b\}.
+\]
+Since $U_A$ is a vector space, it contains all zero-syndrome errors
+of weight below $D$ exactly when it contains their span $L_A(D-1)$.
+Using $(U_A^\perp)^\perp=U_A$, we obtain
 \begin{equation}\label{eq:test}
- L_A\subseteq U_A\qquad\text{or, equivalently,}\qquad L_A\perp K_A.
+ \text{Line~\ref{line:prune} passes}
+ \quad\Longleftrightarrow\quad L_A(D-1)\subseteq U_A
+ \quad\Longleftrightarrow\quad L_A(D-1)\perp U_A^\perp.
 \end{equation}
 
-\subsection{Incremental Distance Test}
-To implement line~\ref{line:prune}, check \eqref{eq:test} on bases of $K_A$ and $L_A$. At each new vertex $q$,
-insert the syndromes of $X_q$ and $Z_q$ into a binary echelon basis
-with Pauli representatives. Each dependent syndrome yields a kernel vector
-with a distinct free coordinate. These vectors form a basis of $K_A$.
+\noindent\textbf{Why do two bases suffice?}
+For a given cutoff $b$, SPACE checks each vector in a basis of $L_A(b)$
+against each vector in a basis of $U_A^\perp$.
+If any pair anticommutes, the two spaces are not orthogonal.
+Conversely, write $e\in L_A(b)$ and $f\in U_A^\perp$ as linear combinations
+of their respective basis vectors. By bilinearity, $\br{e}{f}$ is a sum
+of the symplectic products of the pairs just checked.
+If all these products vanish, so does $\br{e}{f}$.
 
-To update $L_A(b)$ for line~\ref{line:prune} with $b\ge1$, keep the old
-basis and run a linked-cluster search~\cite{linked} from each of $X_q,Y_q,Z_q$.
-At zero syndrome, insert the error and end the branch. Otherwise, if its
-weight is below $b$, choose a violated row and try every factor on an
-unused vertex of $A$ that flips it.
+\noindent\textbf{Why is the test incremental?}
+Suppose we add a column at vertex $q$ to a prefix on $A$.
+Extending each old basis vector by $I$ at $q$ preserves its weight
+and its zero syndrome. Existing rows keep their entries on $A$,
+and new rows act as the identity there.
+The extended vectors remain linearly independent within each basis.
+For a fixed cutoff $b$, we can therefore retain both bases and add
+vectors as needed to span $L_{A\cup\{q\}}(b)$ and $U_{A\cup\{q\}}^\perp$.
+Since the old symplectic products are unchanged, we need only check
+pairs involving at~least~one~new~basis~vector.
 
+\noindent\textbf{Updating the basis of $U_A^\perp$.}
+Let $s(e)$ denote the binary syndrome of a Pauli error $e$.
+Its $i$th bit is $1$ exactly when $e$ anticommutes with row $h_i$.
+Multiplying Pauli errors adds their syndromes over $\F$.
+In particular, two errors with the same syndrome have a product
+with zero syndrome.
+
+SPACE maintains a basis of the syndrome space using Gaussian elimination.
+For each basis vector, we also store a Pauli error having that syndrome.
+Whenever a new row is introduced, we append a zero bit to each stored
+syndrome, since the new row acts as the identity on all previously
+chosen data vertices.
+
+At a new vertex $q$, we process $X_q$ and $Z_q$ in turn.
+These two suffice because $Y_q=X_q Z_q$ up to phase.
+For each $P\in\{X_q,Z_q\}$, we reduce $s(P)$ against the stored syndrome
+basis. Whenever we add a stored syndrome, we also multiply the current
+Pauli by the corresponding stored error.
+
+If the resulting syndrome is nonzero, we insert it into the syndrome
+basis together with its corresponding Pauli.
+Otherwise, the resulting Pauli has zero syndrome, and we add it to
+the basis of $U_A^\perp$.
+
+For example, when we add vertex~3 in \cref{fig:space-grid-example}(b),
+we have
+\[
+ s(X_3)=s(X_1)=(0,1),\qquad s(Z_3)=s(Z_1)=(1,0).
+\]
+Gaussian elimination therefore yields $X_1X_3$ and $Z_1Z_3$
+as a basis of $U_{\{1,3\}}^\perp$.
+
+To see why this update is correct, each processed Pauli introduces
+one binary coordinate, $x_q$ or $z_q$. By the rank-nullity theorem,
+the dimension of the kernel increases by one exactly when the new
+syndrome is linearly dependent on the preceding syndromes.
+In this case, the resulting zero-syndrome Pauli has a $1$ in the new
+coordinate, whereas every previous basis vector has a $0$ there.
+It is therefore linearly independent of the previous basis vectors.
+
+\noindent\textbf{Updating the basis of $L_A(b)$.}
+A basis of $U_A^\perp$ need not contain enough low-weight vectors to
+span $L_A(b)$, since multiplying two high-weight Paulis can yield
+a low-weight Pauli.
+
+Let $q$ be the most recently added data vertex in $A$.
+For a fixed cutoff $b\ge1$, we retain the basis of $L_{A\setminus\{q\}}(b)$.
+It remains to find enough zero-syndrome errors of weight at most $b$
+whose support contains $q$.
+
+SPACE performs a linked-cluster search~\cite{linked} starting from each
+of $X_q$, $Y_q$, and $Z_q$. For each partial error $e$, we proceed as follows.
+\begin{enumerate}[label=(\arabic*),ref=\arabic*,leftmargin=*,topsep=3pt]
+\item\label{step:zero} If $s(e)=0$, add $e$ to the basis if it is linearly
+  independent of the current basis vectors, and~end~this~branch.
+\item\label{step:cutoff} Otherwise, if $\wt(e)=b$, end this branch.
+\item\label{step:grow} Choose any row $h_i$ that anticommutes with $e$.
+  For each vertex $r\in A\setminus\supp(e)$ and each Pauli factor
+  $P\in\{X,Y,Z\}$ that anticommutes with $h_i(r)$, recursively
+  extend $e$ to $eP_r$.
+\end{enumerate}
+
+Why does it suffice to choose just one row in step~(\ref{step:grow})?
+Any extension of $e$ with zero syndrome must contain an odd number of
+additional factors that anticommute with $h_i$.
+We may add any~one~of~these~\mbox{factors next.}
+
+Step~(\ref{step:zero}) stops the search as soon as the syndrome returns
+to zero. Although this may leave some low-weight errors unexplored,
+the following lemma shows that their span is preserved.
+
+\Needspace{8\baselineskip}
 \begin{lemma}[First return]\label[lemma]{lem:return}
-The updated basis spans $L_A(b)$.
+Let $q$ be the most recently added data vertex in $A$.
+Every zero-syndrome error $e$ of weight at most $b$ whose support
+contains $q$ can be written, up to phase, as
+\[
+ e=e'e'',
+\]
+where $e'$ is an error reached in step~(\ref{step:zero}) and
+$e''\in L_{A\setminus\{q\}}(b)$. Consequently, the updated basis
+spans $L_A(b)$.
 \end{lemma}
 \begin{proof}
-All insertions lie in $L_A(b)$. Let $e$ have zero syndrome, weight
-at most $b$ and support containing $q$. For each violated row, some unused
-factor of $e$ flips it. Thus a branch can follow $e$ from $q$ to its
-first return $e'$. Then $e+e'$ avoids $q$, has zero syndrome and
-weight at most $b$, and lies in the old span.
+Consider the search starting with the factor $e(q)$ at vertex $q$.
+We show that some branch can follow the factors of $e$ until the
+syndrome first returns to zero.
+
+Suppose the current error $u$ consists of a subset of the factors of $e$.
+Write $e=uv$, where $v$ consists of the remaining factors.
+Since $s(e)=0$,
+\[
+ s(u)+s(v)=0,
+\]
+and hence $s(u)=s(v)$.
+
+If $s(u)\ne0$, then $v$ is nontrivial, so $\wt(u)<\wt(e)\le b$.
+Thus step~(\ref{step:cutoff}) cannot end this branch.
+For the row $h_i$ chosen in step~(\ref{step:grow}), we have
+\[
+ s_i(v)=s_i(u)=1.
+\]
+Hence an odd number of factors of $v$ anticommute with $h_i$.
+Step~(\ref{step:grow}) tries each of them, so the search can
+continue using only factors of $e$.
+
+Since $e$ itself has zero syndrome, this branch must eventually reach
+step~(\ref{step:zero}). Let $e'$ be the error at this first return and
+let $e''$ consist of the remaining factors of $e$.
+
+Both $e$ and $e'$ have zero syndrome, so $e''$ does as well.
+Moreover, $e'$ contains the factor at $q$. Thus $e''$ acts trivially
+on $q$ and has weight at most $b$, giving $e''\in L_{A\setminus\{q\}}(b)$.
+
+The old basis spans $e''$, and step~(\ref{step:zero}) ensures that the
+updated basis spans $e'$. It therefore spans $e=e'e''$.
+Errors whose support excludes $q$ are already spanned by the old basis.
+Since every inserted error belongs to $L_A(b)$, the updated basis
+spans exactly $L_A(b)$.
 \end{proof}
 
 At open prefixes, line~\ref{line:prune} may use $b<D-1$. Acceptance in line~\ref{line:accept} requires the full test at $D-1$.
